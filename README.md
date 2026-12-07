@@ -95,7 +95,7 @@ sudo pacman -S niri noctalia kanshi greetd extra/noctalia-greeter xwayland-satel
 # powerlevel10k / zsh-autosuggestions / zsh-syntax-highlighting 放在 ~/.oh-my-zsh/custom/（git clone）
 
 # 2. 取仓库并安装
-git clone https://github.com/Mel-SRK/My_config && cd My_config
+git clone https://github.com/TS2Kk/My_config && cd My_config
 ./install.sh            # 只打印计划
 ./install.sh --apply    # 真正写入（root 条目仍只打印 sudo 命令）
 
