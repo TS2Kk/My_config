@@ -27,11 +27,13 @@ layer-rule {
     }
 }
 
-// 顶栏与浮层面板只覆盖 xray=false，不强加 blur true：
+// 独立浮层面板只覆盖 xray=false，不强加 blur true：
 // Noctalia 浮层是全屏透明层并由 ext-background-effect 上报卡片子区域；
 // 仅设 xray false 可在精确卡片区域内启用真·实时模糊，不会把整屏都糊掉。
+// 顶栏（noctalia-bar-*）与贴顶面板（noctalia-attached-panel）保持默认 xray=true，
+// 让两者共享同一张预模糊壁纸，避免因排他区背后无窗口及逐层叠加模糊在连接处产生断层。
 layer-rule {
-    match namespace="^noctalia-(bar|panel|attached-panel|dock|launcher|clipboard)"
+    match namespace="^noctalia-(panel$|dock|launcher|clipboard|window-switcher)"
     background-effect {
         xray false
     }

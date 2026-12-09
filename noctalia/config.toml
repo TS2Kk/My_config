@@ -32,7 +32,7 @@ background_opacity = 0.82
 capsule = true
 capsule_opacity = 0.82
 compositor_blur = true
-contact_shadow = true
+contact_shadow = false
 shadow = false
 
 [theme]
