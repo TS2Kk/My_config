@@ -59,6 +59,7 @@ systemd/user/hermes-gateway.service.d/override.conf	~/.config/systemd/user/herme
 micmute-led/90-micmute-led.rules	/etc/udev/rules.d/90-micmute-led.rules	root	LED 文件权限
 system-files/etc/greetd/config.toml	/etc/greetd/config.toml	root	登录器（greetd + noctalia-greeter）
 system-files/etc/environment	/etc/environment	root	输入法环境变量
+system-files/etc/opt/chrome/policies/managed/hardening.json	/etc/opt/chrome/policies/managed/hardening.json	root	Chrome 系统级隐私与安全加固策略（关遥测、WebRTC 防泄漏、拦截第三方 Cookie、HTTPS-First 平衡模式、保留密码保存）
 system-files/etc/pacman.conf	/etc/pacman.conf	root	额外仓库（multilib / blackarch / archlinuxcn）
 system-files/etc/pam.d/greetd	/etc/pam.d/greetd	root	含 pam_gnupg 段（登录时预置 GPG passphrase）
 system-files/etc/systemd/journald.conf.d/10-size.conf	/etc/systemd/journald.conf.d/10-size.conf	root	journal 上限 1G（默认 4G）
