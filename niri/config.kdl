@@ -19,7 +19,7 @@ layer-rule {
   place-within-backdrop true
 }
 
-// 通知/OSD 不请求合成器模糊：两者本身近似不透明（0.97），避免圆角边缘 1-2px 伪影。
+// 通知/OSD 原生半透明（background_opacity = 0.90），关闭合成器模糊避免圆角边缘 1-2px 伪影。
 layer-rule {
     match namespace="^noctalia-(notification|osd)$"
     background-effect {
@@ -27,15 +27,16 @@ layer-rule {
     }
 }
 
-// 独立浮层面板只覆盖 xray=false，不强加 blur true：
-// Noctalia 浮层是全屏透明层并由 ext-background-effect 上报卡片子区域；
-// 仅设 xray false 可在精确卡片区域内启用真·实时模糊，不会把整屏都糊掉。
-// 顶栏（noctalia-bar-*）与贴顶面板（noctalia-attached-panel）保持默认 xray=true，
-// 让两者共享同一张预模糊壁纸，避免因排他区背后无窗口及逐层叠加模糊在连接处产生断层。
+// 圆角浮层/贴顶面板关闭合成器模糊，避免 ext-background-effect-v1 的整数 wl_region
+// 阶梯近似导致圆角锯齿与底边 1px 亮线（Noctalia #3746 / Niri #4268）。
+// 配合 Noctalia 侧 transparency_mode = "solid" + Niri 侧高不透明度 0.95，
+// 既保证高易读性与类磨砂深色质感，又完全保留 GLES SDF 平滑抗锯齿圆角；
+// 直角通栏顶栏（noctalia-bar-*）不受影响，继续保留毛玻璃。
 layer-rule {
-    match namespace="^noctalia-(panel$|dock|launcher|clipboard|window-switcher)"
+    match namespace="^noctalia-(panel|attached-panel|dock|launcher|clipboard|window-switcher|overview-launcher)$"
+    opacity 0.95
     background-effect {
-        xray false
+        blur false
     }
 }
 
