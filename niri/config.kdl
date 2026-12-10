@@ -19,24 +19,15 @@ layer-rule {
   place-within-backdrop true
 }
 
-// 通知/OSD 原生半透明（background_opacity = 0.90），关闭合成器模糊避免圆角边缘 1-2px 伪影。
+// 圆角浮层/通知/OSD 启用实时毛玻璃，并按表面自身 alpha 遮罩平滑裁剪圆角边缘：
+// 依赖本机 niri 26.04-1.2 补丁（上游 PR niri-wm/niri#4105 + 圆角 subregion 外扩与平滑羽化）。
+// 0.22 阈值过滤 Noctalia glass(~0.13) 与 0.80 通知(~0.19) 的外阴影，并在 0.22→0.52 平滑过渡到全模糊。
+// 若后续官方 Arch 更新覆盖且上游尚未合入 #4105，niri 会提示 ignore-opacity 报错，届时重打补丁或回退 blur false。
 layer-rule {
-    match namespace="^noctalia-(notification|osd)$"
+    match namespace="^noctalia-(notification|osd|panel|attached-panel|dock|launcher|clipboard|window-switcher|overview-launcher)$"
     background-effect {
-        blur false
-    }
-}
-
-// 圆角浮层/贴顶面板关闭合成器模糊，避免 ext-background-effect-v1 的整数 wl_region
-// 阶梯近似导致圆角锯齿与底边 1px 亮线（Noctalia #3746 / Niri #4268）。
-// 配合 Noctalia 侧 transparency_mode = "solid" + Niri 侧高不透明度 0.95，
-// 既保证高易读性与类磨砂深色质感，又完全保留 GLES SDF 平滑抗锯齿圆角；
-// 直角通栏顶栏（noctalia-bar-*）不受影响，继续保留毛玻璃。
-layer-rule {
-    match namespace="^noctalia-(panel|attached-panel|dock|launcher|clipboard|window-switcher|overview-launcher)$"
-    opacity 0.95
-    background-effect {
-        blur false
+        xray false
+        ignore-opacity 0.22
     }
 }
 
