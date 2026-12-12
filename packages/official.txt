@@ -82,6 +82,7 @@ linux
 linux-firmware
 linux-headers
 loupe
+luciole
 lutris
 man-db
 maven
