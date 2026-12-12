@@ -29,6 +29,7 @@ fcitx5/conf/punctuation.conf	~/.config/fcitx5/conf/punctuation.conf	user	输入�
 fcitx5/conf/spell.conf	~/.config/fcitx5/conf/spell.conf	user	输入法组件配置
 local/share/fcitx5/themes/carbon-dark/	~/.local/share/fcitx5/themes/carbon-dark/	user	Fcitx5 Carbon / GitHub Dark 极简主题
 noctalia/config.toml	~/.config/noctalia/config.toml	user	noctalia v5 声明式配置
+noctalia/palettes/	~/.config/noctalia/palettes/	user	noctalia 自定义配色方案
 noctalia/settings.toml	~/.local/state/noctalia/settings.toml	user	noctalia 运行时状态（GUI 改写、壁纸轮换，会漂）；新装种子仅锁屏/熄屏，不自动挂起	state
 noctalia/plugins/mycfg-desktop/	~/.local/share/noctalia/plugins/mycfg-desktop/	user	My_config 桌面管理顶栏入口和浮动面板
 tmux/.tmux.conf	~/.config/tmux/.tmux.conf	user	oh-my-tmux 上游主文件，别直接改

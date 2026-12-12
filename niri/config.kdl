@@ -31,12 +31,12 @@ layer-rule {
     }
 }
 
-// 全局毛玻璃参数：克制低饱和，干净磨砂无彩边
+// 全局毛玻璃参数：通透玻璃，略提饱和让壁纸色透出
 blur {
     passes 3
     offset 3.0
-    noise 0.015
-    saturation 1.05
+    noise 0.02
+    saturation 1.2
 }
 
 cursor {
@@ -95,17 +95,17 @@ layout {
     }
 
     focus-ring {
-        width 3
-        active-color "#58a6ff"
+        width 4
+        active-color "#2063db"
         inactive-color "#30363d"
     }
 
     border {
         off
-        width 3
-        active-color "#58a6ff"
+        width 4
+        active-color "#2063db"
         inactive-color "#30363d"
-        urgent-color "#f85149"
+        urgent-color "#da3633"
     }
 
     shadow {
@@ -224,7 +224,7 @@ window-rule {
         spread -21
         offset x=0 y=0
         draw-behind-window true
-        color "#58a6ff"
+        color "#2063db"
         inactive-color "#0d1117"
     }
 }
