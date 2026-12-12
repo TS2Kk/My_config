@@ -178,6 +178,12 @@ window-rule {
     clip-to-geometry true
 }
 
+// Luciole 的 Portal 文件选择器即使没有父窗口也按浮动对话框打开。
+window-rule {
+    match app-id=r#"^dev\.noctalia\.luciole-chooser$"#
+    open-floating true
+}
+
 // 平铺终端彼此不重叠，用 xray true 省电且切屏动画零闪烁
 window-rule {
     match app-id=r#"^(kitty|Alacritty|foot)$"#
