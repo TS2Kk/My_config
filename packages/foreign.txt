@@ -1,9 +1,10 @@
 android-apktool-bin
+antigravity
 app2unit
+binaryninja-free
 cc-switch-bin
 chatgpt-desktop
 clash-verge-rev-bin
-deepseek-harness-desktop
 drawio-desktop-git
 drm_info-git
 fuck

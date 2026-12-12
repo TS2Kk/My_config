@@ -318,9 +318,8 @@ screen_time_enabled = true
 
 [theme]
 builtin = "Catppuccin"
-community_palette = "GitHub Dark"
+community_palette = "Gnome"
 mode = "dark"
-source = "community"
 wallpaper_scheme = "faithful"
 
     [theme.templates]
@@ -336,13 +335,13 @@ transition_on_startup = true
     interval_seconds = 600
 
     [wallpaper.default]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-5yrxd5.jpg"
 
     [wallpaper.last]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-5yrxd5.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-5yrxd5.jpg"
 
     [wallpaper.monitors.DP-2]
     path = "/home/srk/Pictures/wallhaven/wallhaven-ml2638.png"

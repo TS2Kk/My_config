@@ -53,9 +53,11 @@ fuzzel
 fwupd
 fzf
 ghidra
+ghostwriter
 gimp
 git-delta
 github-cli
+glow
 go
 gpu-screen-recorder
 greetd
@@ -164,6 +166,7 @@ tesseract-data-chi_sim
 tesseract-data-eng
 thunderbird
 tmux
+traceroute
 tree-sitter-cli
 ttf-cascadia-code-nerd
 ttf-dejavu

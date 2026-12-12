@@ -314,7 +314,7 @@ local function windowsPage()
             perform(args)
         end, editable and changed, "primary"),
         button("Restore previous", function() perform({ "layout-restore", result.revision }) end,
-            busy == 0 and result.synced and result.can_restore == true, "outline", "undo"),
+            busy == 0 and result.synced and result.can_restore == true, "outline", "arrow-back-up"),
     }))
     table.insert(rows, card(fields))
     return rows
