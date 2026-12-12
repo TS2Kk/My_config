@@ -475,7 +475,13 @@ def main(tmp):
     (repo / "packages").mkdir()
     (repo / "migrations").mkdir()
     (repo / "packages/official.txt").write_text("example-installed\n")
-    base_display, base_portal, base_layout = display.read_text(), portal.read_text(), layout.read_text()
+    # 仓库里的布局文件保留用户的当前偏好；测试固定用默认值，避免依赖本机选择。
+    sys.path.insert(0, str(home / ".local/lib/mycfg-desktop"))
+    import layout as layout_module
+    base_layout = layout_module.render(layout_module.settings())
+    layout.write_text(base_layout)
+    layout_repo.write_text(base_layout)
+    base_display, base_portal = display.read_text(), portal.read_text()
     mode = lambda hertz: dict(width=2240, height=1400, refresh_rate=hertz)
     output = {"eDP-1": {"modes": [mode(60002), mode(60000)], "current_mode": 0, "vrr_enabled": True,
                         "logical": {"x": 0, "y": 0, "scale": 7 / 6, "transform": "Normal"}}}
