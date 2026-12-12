@@ -5,7 +5,12 @@
 
 // >>> mycfg-desktop layout
 layout {
-    center-focused-column "never"
+    center-focused-column "always"
     default-column-width { proportion 0.5; }
+}
+
+window-rule {
+    match app-id=r#".*"#
+    open-floating true
 }
 // <<< mycfg-desktop layout
