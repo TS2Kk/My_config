@@ -107,11 +107,14 @@ widget_order = [ "desktop-widget-0000000000000001", "desktop-widget-000000000000
 
 [dock]
 active_monitor_only = true
+auto_hide = false
 background_opacity = 0.6499999854713678
 border_width = 1.0
 concave_edge_corners = false
 enabled = true
 margin_edge = 8
+reserve_space = false
+smart_auto_hide = true
 
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
@@ -333,13 +336,13 @@ transition_on_startup = true
     interval_seconds = 600
 
     [wallpaper.default]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8gr6l2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
 
     [wallpaper.last]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8gr6l2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8gr6l2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-qr6dgq.png"
 
     [wallpaper.monitors.DP-2]
     path = "/home/srk/Pictures/wallhaven/wallhaven-ml2638.png"
