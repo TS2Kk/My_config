@@ -4,7 +4,7 @@
 
 ## 安装和启用
 
-新安装先审核 `./install.sh` 的计划，然后运行 `./install.sh --apply`。清单会安装本地插件、顶栏配置和 `~/.local/bin/mycfg-desktop`。计划里的「MIME defaults」一行会列出首次安装要补的缺失键，`--apply` 才写入；已有用户选择和其他 MIME 组保持不变。顶栏左端的 Desktop 图标区分内屏、外屏和双屏。悬停可查看当前档位，例如「External DP-1」。单击图标打开居中的独立面板，档位未知时也可以打开。用 Escape、面板右上角的关闭按钮或点击外部关闭。控制中心的防休眠项使用 Noctalia 自带的开关和状态显示。 [Omarchy 顶栏与面板](https://omarchy.org/manual/the-top-bar/) · [Noctalia 5.6 插件面板](https://docs.noctalia.dev/noctalia/v5.6.0/plugins/development/declarative-ui/#panel---declarative-panel-ui)
+新安装先审核 `./install.sh` 的计划，然后运行 `./install.sh --apply`。清单会安装本地插件、顶栏配置和 `~/.local/bin/mycfg-desktop`。计划里的「MIME defaults」一行会列出首次安装要补的缺失键，`--apply` 才写入；已有用户选择和其他 MIME 组保持不变。顶栏左端的 Arch 图标（`/usr/share/pixmaps/archlinux-logo.png`，由 `filesystem` 包提供）区分内屏、外屏和双屏。悬停可查看当前档位，例如「External DP-1」。单击图标打开居中的独立面板，档位未知时也可以打开。用 Escape、面板右上角的关闭按钮或点击外部关闭。控制中心的防休眠项使用 Noctalia 自带的开关和状态显示。 [Omarchy 顶栏与面板](https://omarchy.org/manual/the-top-bar/) · [Noctalia 5.6 插件面板](https://docs.noctalia.dev/noctalia/v5.6.0/plugins/development/declarative-ui/#panel---declarative-panel-ui)
 
 Noctalia 5.6 的控制中心侧栏只提供内置标签。插件入口可放在顶栏或 Home 快捷方块，本配置使用顶栏。 [侧栏标签](https://docs.noctalia.dev/noctalia/v5.6.0/control-center/#sidebar-tabs) · [插件入口类型](https://docs.noctalia.dev/noctalia/v5.6.0/plugins/development/manifest/#entries)
 
@@ -33,7 +33,7 @@ noctalia msg config-get bar.default.start
 noctalia msg config-get control_center.shortcuts
 ```
 
-保留 `backup` 的路径供回退。工具通过 Noctalia IPC 读取生效配置，再单独保存 `bar.default.start` 和仍有旧组合入口的 `control_center.shortcuts`。本机原有的 `sysmon`、`ram`、`media` 依次跟在新入口后。其他顶栏位置、壁纸、桌面组件及插件选择由原设置保留。重复执行工具会识别已合并的值，并保留首份备份。已手动配置独立的「桌面管理」控制中心快捷项时，它仍会打开同一面板。 [Noctalia 配置优先级](https://docs.noctalia.dev/noctalia/v5.6.0/configuration/) · [配置 IPC](https://docs.noctalia.dev/noctalia/v5.6.0/ipc/shell/)
+保留 `backup` 的路径供回退。工具通过 Noctalia IPC 读取生效配置，再单独保存 `bar.default.start` 和仍有旧组合入口的 `control_center.shortcuts`。入口使用命名组件 `desktop`（`[widget.desktop] type = "mycfg/desktop:launcher"`）；旧版直接写 `mycfg/desktop:launcher` 的入口会自动迁移。本机原有的 `sysmon`、`ram`、`media` 依次跟在新入口后。其他顶栏位置、壁纸、桌面组件及插件选择由原设置保留。重复执行工具会识别已合并的值，并保留首份备份。已手动配置独立的「桌面管理」控制中心快捷项时，它仍会打开同一面板。 [Noctalia 配置优先级](https://docs.noctalia.dev/noctalia/v5.6.0/configuration/) · [配置 IPC](https://docs.noctalia.dev/noctalia/v5.6.0/ipc/shell/)
 
 本次迁移只清理与退役版本内容一致的 `caffeine.luau`，回退时从插件目录备份恢复。待办只有 `20261129120000-prune-noctalia-caffeine.sh` 时，运行 `tool/mycfg-migrate run --apply` 完成并记录迁移。若还有其他待办，也可单独运行 `MYCONFIG_REPO="$PWD" bash -euo pipefail migrations/20261129120000-prune-noctalia-caffeine.sh`。
 

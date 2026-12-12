@@ -29,7 +29,7 @@ def eventually(predicate):
 
 def desktop_entry(tmp, env):
     start, shortcuts = "bar.default.start", "control_center.shortcuts"
-    launcher = "mycfg/desktop:launcher"
+    launcher = "desktop"
     old_types = ["wifi", "bluetooth", "mycfg/desktop:caffeine", "nightlight", "notification", "power_profile"]
     initial = {
         start: '[ "sysmon", "ram", "media" ]',
@@ -85,7 +85,7 @@ def noctalia_post(tmp, home, env):
     runtime = tmp / "noctalia-runtime.json"
     entry_state = home / ".local/state/my_config/noctalia-entry"
     legacy = {
-        start: '[ "sysmon", "ram", "media" ]',
+        start: '[ "sysmon", "ram", "media", "mycfg/desktop:launcher" ]',
         shortcuts: '[{type = "wifi"}, {type = "mycfg/desktop:caffeine"}]',
         "idle.behavior.lock-and-suspend.enabled": "true",
         "wallpaper.path": '"gui-choice.png"',
@@ -102,7 +102,7 @@ def noctalia_post(tmp, home, env):
 
     run_post(0)
     merged = json.loads(runtime.read_text())
-    assert tomllib.loads("v = " + merged[start])["v"] == ["mycfg/desktop:launcher", "sysmon", "ram", "media"]
+    assert tomllib.loads("v = " + merged[start])["v"] == ["desktop", "sysmon", "ram", "media"]
     assert [item["type"] for item in tomllib.loads("v = " + merged[shortcuts])["v"]] == ["wifi", "caffeine"]
     assert merged["idle.behavior.lock-and-suspend.enabled"] == "true"
     assert merged["wallpaper.path"] == legacy["wallpaper.path"] and merged["plugins.enabled"] == legacy["plugins.enabled"]
@@ -429,11 +429,14 @@ def main(tmp):
         "wifi", "bluetooth", "caffeine", "nightlight", "notification", "power_profile",
     ]
     shell_state = tomllib.loads((home / ".local/state/noctalia/settings.toml").read_text())
+    repo_state = tomllib.loads((root / "noctalia/settings.toml").read_text())
     builtin_templates = shell_state["theme"]["templates"]["builtin_ids"]
     assert "kitty" in builtin_templates and "foot" not in builtin_templates
-    assert shell_state["bar"]["default"]["start"] == shell_config["bar"]["default"]["start"] == [
-        "mycfg/desktop:launcher", "sysmon", "ram", "media",
-    ]
+    assert shell_state["bar"]["default"]["start"] == repo_state["bar"]["default"]["start"]
+    assert shell_config["bar"]["default"]["start"] == ["desktop", "sysmon", "ram", "media"]
+    assert shell_config["widget"]["desktop"]["type"] == "mycfg/desktop:launcher"
+    assert "desktop" in shell_state["bar"]["default"]["start"]
+    assert "mycfg/desktop:launcher" not in shell_state["bar"]["default"]["start"]
     assert shell_state["idle"]["behavior"]["lock-and-suspend"]["enabled"] is False
     assert shell_config["idle"]["behavior"]["lock-and-suspend"]["enabled"] is False
     dropin = home / ".config/systemd/user/niri-screenshare.service.d/10-mycfg-no-portal-config.conf"

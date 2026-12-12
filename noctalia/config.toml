@@ -18,7 +18,7 @@ enabled = ["mycfg/desktop"]
 enabled = false
 
 [bar.default]
-start = ["mycfg/desktop:launcher", "sysmon", "ram", "media"]
+start = ["desktop", "sysmon", "ram", "media"]
 margin_edge = 0
 margin_ends = 0
 radius = 0
@@ -52,6 +52,9 @@ background_opacity = 0.80
 
 [osd]
 background_opacity = 0.80
+
+[widget.desktop]
+type = "mycfg/desktop:launcher"
 
 [widget.tray]
 detached_panel = true

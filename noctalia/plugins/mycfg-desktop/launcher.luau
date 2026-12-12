@@ -1,16 +1,16 @@
-local defaultGlyph = "device-desktop-question"
+local logo = "/usr/share/pixmaps/archlinux-logo.png"
 local tooltip = "Desktop · Display profile: "
-barWidget.setGlyph(defaultGlyph)
+barWidget.setImage(logo, false, 16, 16)
 barWidget.setText("")
 barWidget.setTooltip(tooltip .. "unknown")
 noctalia.setUpdateInterval(2000)
 
 local profiles = {
-    mobile = { label = "Built-in eDP-1", glyph = "device-laptop" },
-    ["docked-dp1"] = { label = "External DP-1", glyph = "device-desktop" },
-    ["docked-dp2"] = { label = "Dual DP-2", glyph = "devices" },
-    ["docked-dp1-dual"] = { label = "Dual DP-1", glyph = "devices" },
-    ["docked-dp2-external"] = { label = "External DP-2", glyph = "device-desktop" },
+    mobile = "Built-in eDP-1",
+    ["docked-dp1"] = "External DP-1",
+    ["docked-dp2"] = "Dual DP-2",
+    ["docked-dp1-dual"] = "Dual DP-1",
+    ["docked-dp2-external"] = "External DP-2",
 }
 local currentProfile = nil
 local running = false
@@ -24,9 +24,7 @@ function update()
             or nil
         if profile == currentProfile then return end
         currentProfile = profile
-        local presentation = profiles[profile]
-        barWidget.setGlyph(presentation and presentation.glyph or defaultGlyph)
-        barWidget.setTooltip(tooltip .. (presentation and presentation.label or profile or "unknown"))
+        barWidget.setTooltip(tooltip .. (profiles[profile] or profile or "unknown"))
     end, 1500)
 end
 
