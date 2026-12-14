@@ -202,31 +202,18 @@ window-rule {
 }
 
 
-// Manggo 的透明弹窗需要让 niri 只绘制外侧焦点环。
+// Manggo 1.4.0 (GTK4) 已通过 set_window_geometry 扣除透明阴影，使用原生焦点环贴边。
 window-rule {
     match app-id=r#"^com\.pylogmon\.Manggo$"#
     draw-border-with-background false
+    geometry-corner-radius 12
 }
 
-
-// Manggo 翻译窗四周有 24 逻辑像素的透明留白，向内绘制贴着内容的焦点轮廓。
+// 避免平铺模式下初始 configure 撑宽并写回配置；关闭 tiled-state 让 GTK4 重开短文本时正常缩回高度。
 window-rule {
     match app-id=r#"^com\.pylogmon\.Manggo$"# title="^(翻译|Translation)$"
-    max-width 568
-    // GTK 3 浮窗收到平铺状态时，内容变化可能要等失焦才重新调整尺寸。
+    open-floating true
     tiled-state false
-    focus-ring { off; }
-    border { off; }
-    geometry-corner-radius 37
-    shadow {
-        on
-        softness 0
-        spread -21
-        offset x=0 y=0
-        draw-behind-window true
-        color "#2063db"
-        inactive-color "#0d1117"
-    }
 }
 
 binds {
