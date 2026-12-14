@@ -125,7 +125,9 @@ portable-packer
 power-profiles-daemon
 pwndbg
 python-anthropic
+python-black
 python-gmpy2
+python-isort
 python-mcp
 python-pip
 python-pwntools
@@ -144,6 +146,7 @@ radare2
 rizin
 rsync
 rtkit
+rustup
 satty
 sdcc
 seccomp-tools
