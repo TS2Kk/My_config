@@ -63,6 +63,7 @@ gpu-screen-recorder
 greetd
 grub
 gst-plugin-pipewire
+gtk4-layer-shell
 hmcl-bin
 htop
 ida-free
@@ -164,9 +165,6 @@ swtpm
 system-config-printer
 tcpdump
 telegram-desktop
-tesseract
-tesseract-data-chi_sim
-tesseract-data-eng
 thunderbird
 tmux
 traceroute

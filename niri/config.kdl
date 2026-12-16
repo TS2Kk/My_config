@@ -231,24 +231,21 @@ binds {
     Mod+E hotkey-overlay-title="Open File Manager: Luciole" { spawn "luciole"; }
     // spawn 不走 shell，niri 自己的 PATH 里没有 ~/.local/bin，必须显式展开
     Mod+Shift+S repeat=false hotkey-overlay-title="Screenshot & Annotate" { spawn-sh "exec ~/.local/bin/screenshot-annotate"; }
-    Mod+Shift+O repeat=false hotkey-overlay-title="OCR Region" { spawn-sh "exec ~/.local/bin/ocr-region"; }
     // Wayland 全局热键由 niri 注册，manggo --action 支持自动启动或转发到已有实例。
+    // Manggo 1.4.1 起 CLI 不再接受 --text，改用位置参数：--action selection-text <text>。
+    // 仅在主选区非空时触发，避免空选区走 selection-translation 注入虚拟键盘 Ctrl+C（niri/Smithay 下会误切 Caps Lock 并弹空窗）。
     Mod+A repeat=false hotkey-overlay-title="Translate Selection" {
         spawn-sh r#"
             if selected=$(/usr/bin/timeout 1s /usr/bin/wl-paste --primary --type text --no-newline 2>/dev/null); then
                 case "$selected" in
                     *[![:space:]]*)
-                        if /usr/bin/manggo --action input-translation --text "$selected"; then
-                            exit 0
-                        fi
+                        exec /usr/bin/manggo --action selection-text "$selected"
                         ;;
                 esac
             fi
-            /usr/bin/sleep 0.15
-            exec /usr/bin/manggo --action selection-translation
         "#
     }
-    Mod+S repeat=false hotkey-overlay-title="Translate Screen Area" { spawn-sh "exec ~/.local/bin/manggo-screenshot-translate"; }
+    Mod+S repeat=false hotkey-overlay-title="Translate Screen Area" { spawn "manggo" "--action" "screenshot-translation"; }
     Mod+Shift+A hotkey-overlay-title="Open Translator" { spawn "manggo" "--action" "input-translation"; }
     Ctrl+Alt+Right hotkey-overlay-title="Media Next" { spawn "noctalia" "msg" "media" "next"; }
     Ctrl+Alt+Left hotkey-overlay-title="Media Previous" { spawn "noctalia" "msg" "media" "previous"; }

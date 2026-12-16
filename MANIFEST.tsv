@@ -48,8 +48,6 @@ local/completions/_ctfrun	~/.oh-my-zsh/custom/completions/_ctfrun	user	ctfrun/ct
 local/bin/hmcl-bin	~/.local/bin/hmcl-bin	user	HMCL 的 java/xwayland 包装
 local/bin/mailsend	~/.local/bin/mailsend	user	命令行发信：复用 Thunderbird 凭据（password / Gmail XOAUTH2），不落明文密码
 local/bin/screenshot-annotate	~/.local/bin/screenshot-annotate	user	区域截图 + satty 标注，Enter 复制并存盘
-local/bin/ocr-region	~/.local/bin/ocr-region	user	区域截图 OCR（chi_sim+eng）到剪贴板
-local/bin/manggo-screenshot-translate	~/.local/bin/manggo-screenshot-translate	user	冻结画面，选区 OCR 后交给 Manggo 翻译
 local/bin/mycfg-desktop	~/.local/bin/mycfg-desktop	user	桌面管理命令与确认回退入口
 local/share/dbus-1/services/org.freedesktop.FileManager1.service	~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service	user	FileManager1 交给 Luciole（优先于 Nautilus 的系统服务文件）
 local/lib/mycfg-desktop/	~/.local/lib/mycfg-desktop/	user	显示、窗口布局、Portal、默认应用与维护检查
