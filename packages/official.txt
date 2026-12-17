@@ -66,6 +66,7 @@ gst-plugin-pipewire
 gtk4-layer-shell
 hmcl-bin
 htop
+hyprland
 ida-free
 inxi
 jadx
@@ -177,6 +178,7 @@ ttf-victor-mono-nerd
 unrar
 unzip
 uv
+uwsm
 v4l2loopback-dkms
 vim
 virt-manager
@@ -196,6 +198,7 @@ wl-clipboard
 wpa_supplicant
 wqy-zenhei
 xdg-desktop-portal-gnome
+xdg-desktop-portal-hyprland
 xdg-desktop-portal-wlr
 xdg-utils
 xf86-video-amdgpu

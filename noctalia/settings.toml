@@ -66,6 +66,12 @@ enable_ddcutil = true
 [calendar]
 enabled = true
 
+[control_center.calendar]
+show_events_card = false
+
+[control_center.media]
+show_visualizer = false
+
 [desktop_widgets]
 schema_version = 2
 widget_order = []
@@ -281,7 +287,7 @@ screen_time_enabled = true
     transparency_mode = "glass"
 
     [shell.screenshot]
-    directory = "/home/srk/Pictures"
+    directory = "/home/srk/Pictures/Screenshots"
     remember_last_region = true
     show_cursor = true
 
@@ -290,13 +296,13 @@ screen_time_enabled = true
 
 [theme]
 builtin = "Tokyo-Night"
-community_palette = "Doomed"
+community_palette = "Atuel"
 custom_palette = "GitHub-Cobalt"
-source = "custom"
+source = "builtin"
 wallpaper_scheme = "faithful"
 
     [theme.templates]
-    builtin_ids = [ "alacritty", "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "luciole", "niri", "qt" ]
+    builtin_ids = [ "alacritty", "btop", "gtk3", "gtk4", "hyprland", "kcolorscheme", "kitty", "luciole", "niri", "qt" ]
     community_ids = [ "yazi" ]
 
 [wallpaper]
@@ -308,13 +314,13 @@ transition_on_startup = true
     interval_seconds = 600
 
     [wallpaper.default]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
 
     [wallpaper.last]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
 
     [wallpaper.monitors.DP-2]
     path = "/home/srk/Pictures/wallhaven/wallhaven-ml2638.png"
@@ -342,4 +348,3 @@ show_label = false
 
 [widget.workspaces]
 change_color_on_hover = false
-show_labels = false
