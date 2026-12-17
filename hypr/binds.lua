@@ -5,6 +5,41 @@ local M = {}
 local LAYOUT_ORDER = { "scrolling", "dwindle", "master", "monocle" }
 local workspace_layouts = {}
 
+-- Touchpad swipe thresholds (calibrated for elan0676 touchpad, sensitivity = 0.5)
+local GESTURE_WINDOW_THRESHOLD = 100
+local GESTURE_WORKSPACE_THRESHOLD = 140
+local GESTURE_VERTICAL_THRESHOLD = 75
+
+local function make_discrete_swipe(axis, threshold, on_neg, on_pos)
+    local total = 0
+    return {
+        start = function()
+            total = 0
+        end,
+        update = function(ev)
+            if ev and ev.delta and type(ev.delta[axis]) == "number" then
+                total = total + ev.delta[axis]
+            end
+        end,
+        finish = function(ev)
+            local delta = total
+            total = 0
+            if (ev and ev.cancelled) or math.abs(delta) < threshold then
+                return
+            end
+            if delta < 0 then
+                if on_neg then
+                    on_neg()
+                end
+            elseif delta > 0 then
+                if on_pos then
+                    on_pos()
+                end
+            end
+        end,
+    }
+end
+
 local function active_layout()
     local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
     if ws and ws.tiled_layout and ws.tiled_layout ~= "" then
@@ -268,17 +303,55 @@ function M.setup(monitors, rules)
     hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
     hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-    -- Touchpad gestures (Hyprland 0.57 native hl.gesture)
-    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+    -- Touchpad gestures (Hyprland 0.57 native hl.gesture, discrete thresholded callbacks)
+    hl.gesture({
+        fingers = 3,
+        direction = "horizontal",
+        action = make_discrete_swipe(
+            "x",
+            GESTURE_WINDOW_THRESHOLD,
+            focus_window_right,
+            focus_window_left
+        ),
+    })
+    hl.gesture({
+        fingers = 4,
+        direction = "horizontal",
+        action = make_discrete_swipe(
+            "x",
+            GESTURE_WORKSPACE_THRESHOLD,
+            function()
+                hl.dispatch(hl.dsp.focus({ workspace = "r+1" }))
+            end,
+            function()
+                hl.dispatch(hl.dsp.focus({ workspace = "r-1" }))
+            end
+        ),
+    })
     hl.gesture({
         fingers = 3,
         direction = "up",
-        action = function()
-            hl.exec_cmd("noctalia msg window-switcher")
-        end,
+        action = make_discrete_swipe(
+            "y",
+            GESTURE_VERTICAL_THRESHOLD,
+            function()
+                hl.exec_cmd("noctalia msg window-switcher")
+            end,
+            nil
+        ),
     })
-    hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "scratch" })
-    hl.gesture({ fingers = 4, direction = "horizontal", action = "scroll_move" })
+    hl.gesture({
+        fingers = 3,
+        direction = "down",
+        action = make_discrete_swipe(
+            "y",
+            GESTURE_VERTICAL_THRESHOLD,
+            nil,
+            function()
+                hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
+            end
+        ),
+    })
 
     -- NEW: Hot-switch active workspace layout (scrolling -> dwindle -> master -> monocle)
     hl.bind(mod .. " + SHIFT + space", cycle_workspace_layout, { description = "Cycle Active Workspace Layout" })
