@@ -59,6 +59,7 @@ git-delta
 github-cli
 glow
 go
+google-cloud-cli
 gpu-screen-recorder
 greetd
 grub
@@ -67,7 +68,6 @@ gtk4-layer-shell
 hmcl-bin
 htop
 hyprland
-ida-free
 inxi
 jadx
 jdk21-openjdk
