@@ -166,11 +166,38 @@ function M.setup(monitors, rules)
     hl.bind(mod .. " + CTRL + U", hl.dsp.window.move({ workspace = "r-1" }))
     hl.bind(mod .. " + CTRL + I", hl.dsp.window.move({ workspace = "r+1" }))
 
-    -- Mouse wheel workspace & column scrolling
+    -- Floating- and layout-aware horizontal window focus (for wheel / side-wheel switching)
+    local function focus_window_left()
+        local win = hl.get_active_window()
+        if win and win.floating then
+            hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
+            hl.dispatch(hl.dsp.window.bring_to_top())
+        else
+            focus_left()
+        end
+    end
+
+    local function focus_window_right()
+        local win = hl.get_active_window()
+        if win and win.floating then
+            hl.dispatch(hl.dsp.window.cycle_next({ next = true }))
+            hl.dispatch(hl.dsp.window.bring_to_top())
+        else
+            focus_right()
+        end
+    end
+
+    -- Mouse wheel workspace & window/column scrolling
     hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
     hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "r-1" }))
-    hl.bind(mod .. " + SHIFT + mouse_down", focus_right)
-    hl.bind(mod .. " + SHIFT + mouse_up", focus_left)
+    hl.bind(mod .. " + CTRL + mouse_down", hl.dsp.window.move({ workspace = "r+1" }))
+    hl.bind(mod .. " + CTRL + mouse_up", hl.dsp.window.move({ workspace = "r-1" }))
+    hl.bind(mod .. " + mouse_left", focus_window_left, { description = "Focus Previous Window / Column" })
+    hl.bind(mod .. " + mouse_right", focus_window_right, { description = "Focus Next Window / Column" })
+    hl.bind(mod .. " + SHIFT + mouse_up", focus_window_left)
+    hl.bind(mod .. " + SHIFT + mouse_down", focus_window_right)
+    hl.bind(mod .. " + CTRL + mouse_left", move_left)
+    hl.bind(mod .. " + CTRL + mouse_right", move_right)
 
     -- Scrolling column manipulation & layout-specific presets
     hl.bind(mod .. " + bracketleft", layout_bind({ scrolling = hl.dsp.layout("consume_or_expel prev") }), { description = "Consume or Expel Left" })
@@ -240,6 +267,18 @@ function M.setup(monitors, rules)
     -- Mouse drag & resize
     hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
     hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+    -- Touchpad gestures (Hyprland 0.57 native hl.gesture)
+    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+    hl.gesture({
+        fingers = 3,
+        direction = "up",
+        action = function()
+            hl.exec_cmd("noctalia msg window-switcher")
+        end,
+    })
+    hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "scratch" })
+    hl.gesture({ fingers = 4, direction = "horizontal", action = "scroll_move" })
 
     -- NEW: Hot-switch active workspace layout (scrolling -> dwindle -> master -> monocle)
     hl.bind(mod .. " + SHIFT + space", cycle_workspace_layout, { description = "Cycle Active Workspace Layout" })
