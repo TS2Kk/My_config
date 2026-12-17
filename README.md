@@ -43,7 +43,7 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `Mod+Alt+L` | 锁屏 |
 | `Mod+G` / `Mod+Shift+G` | 切换 Gemini Mini Chat / Gemini Desktop 主窗口 |
 | `Mod+A` / `Mod+S` / `Mod+Shift+A` | Manggo 划词翻译 / 截图翻译 / 输入翻译（自动启动，无需在应用内注册热键） |
-| `Mod+Shift+S` | Noctalia 5.8 内置冻结选区 + 标注截图（存盘到 `~/Pictures/Screenshots`） |
+| `Mod+Shift+S` | Noctalia 5.8 内置区域截图（`screenshot-region`，默认不进标注；需要标注时在截图后通知里打开或手动 `noctalia msg annotate`） |
 | `Print` / `Ctrl+Print` / `Alt+Print` | Noctalia 5.8 内置截图：选区 / 整屏 / 窗口 |
 
 **窗口、多显示器与工作区**
@@ -57,20 +57,21 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `Mod+Shift+Ctrl+H/J/K/L` 或 `Mod+Shift+Ctrl+方向键` | 将当前窗口移至左/下/上/右显示器 |
 | `Mod+1..9` / `Mod+Ctrl+1..9` | 切换到工作区 1–9 / 将窗口移至工作区 1–9 |
 | `Mod+U` / `Mod+I` 或 `Mod+Page_Up` / `Mod+Page_Down` | 切换到上/下一个工作区（加 `Ctrl` 将窗口移至上/下一个工作区） |
+| `Mod+Alt+U` / `Mod+Alt+I` | 将当前焦点窗口移至上/下一个工作区并跟随焦点（`movetoworkspace`，`follow = true`） |
 | ``Mod+` `` / ``Mod+Shift+` `` | 显示/隐藏全局便签（`special:scratch`）/ 将窗口移入便签 |
 
 **布局、尺寸、浮动与分组**
 
 | 键 | 作用 |
 |---|---|
-| `Mod+Shift+Space` | 按当前工作区循环切换布局（`scrolling` → `dwindle` → `master` → `monocle`） |
+| `Mod+Alt+X` | 按当前工作区循环切换布局（`scrolling` → `dwindle` → `master` → `monocle`） |
 | `Mod+,` / `Mod+.` | 将窗口并入当前列 / 弹出当前列（`scrolling` 布局） |
 | `Mod+[` / `Mod+]` | 智能并入或弹出左/右相邻列（`scrolling` 布局） |
 | `Mod+R` / `Mod+Shift+R` | 切换下/上一个列宽预设（`scrolling`）；`Mod+R` 在 `dwindle` 切分割、`master` 交换主窗 |
 | `Mod+F` / `Mod+Shift+F` / `Mod+Ctrl+F` | 最大化 / 全屏 / 扩展列宽至可用空间（`scrolling`） |
 | `Mod+C` / `Mod+Ctrl+C` | 居中当前浮窗或 `scrolling` 活动列 / 适配可见列（`scrolling`） |
 | `Mod+-` / `Mod+=`（加 `Shift` 调高度） | 增量缩小/放大宽度（`scrolling` ±10% 列宽，其他布局 ±40px）或高度（±40px），支持长按连发 |
-| `Mod+X` / `Mod+Shift+X` / `Mod+Alt+X` | 切换浮动 / 在平铺与浮动间切焦点 / 热切换新窗口默认浮动（居中）或平铺 |
+| `Mod+X` / `Mod+Shift+X` | 切换浮动 / 热切换新窗口默认浮动（居中）或平铺（含通知） |
 | `Mod+W` | 切换窗口分组（标签页组） |
 | `Mod+Tab` / `Mod+Shift+Tab` | 组内切换下一个 / 上一个标签页 |
 
@@ -96,7 +97,7 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `XF86MonBrightnessUp` / `Down` | 亮度升高 / 降低（`noctalia msg brightness-up/down`，不再用 brightnessctl；锁屏可用、连发） |
 | `Ctrl+Alt+Left/Right` 或 `XF86AudioPrev/Next/Play/Pause/Stop` | 媒体上/下一曲及播放/暂停/停止控制（`XF86*` 锁屏可用） |
 
-截图统一走 Noctalia 5.8 内置（`noctalia msg screenshot-annotate` / `screenshot-region` / `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`）；旧的 `screenshot-annotate` / `satty` / `grim` / `slurp` 链路已随 Niri 退役归档。
+截图统一走 Noctalia 5.8 内置：`Mod+Shift+S` 与 `Print` 调 `noctalia msg screenshot-region` 做区域截图（`[shell.screenshot].annotate = false`，不会自动进入标注；需要标注时在截图后的通知里点标注或手动 `noctalia msg annotate <file>`），`Ctrl+Print` / `Alt+Print` 分别调 `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`；`screenshot-annotate` 仍可作为显式实时标注命令使用但不再绑定。旧的 `screenshot-annotate` / `satty` / `grim` / `slurp` 链路已随 Niri 退役归档。
 
 Hyprland 的 Portal 路由定义在 [`xdg-desktop-portal/hyprland-portals.conf`](xdg-desktop-portal/hyprland-portals.conf)：文件选择走 `luciole;gtk;`，访问授权与通知走 `gtk;`，截图 / 录屏 / 全局快捷键全部走原生 `hyprland;`。旧的 `niri-portals.conf` 与 `niri-screenshare` 生成的通用 `portals.conf` 已退役，由迁移按哈希清理。 [Manggo 安装与故障处理](docs/manggo.md) · [历史屏幕共享验收（Niri，已归档）](archive/niri-kanshi/docs/screencast-acceptance.md)
 

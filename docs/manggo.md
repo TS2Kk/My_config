@@ -53,7 +53,7 @@ sudo pacman -Rns crow-translate
 
 这些键由 `hypr/binds.lua` 注册，通过 `manggo --action <动作>` 调用。Manggo 未运行时会自动启动，已运行时转发给现有实例。应用内无需重复注册热键。
 
-截图标注与 Manggo 截图翻译相互独立：`Super+Shift+S` 走 Noctalia 5.8 内置标注截图；`Super+S` 走 Manggo 的选区截图翻译。原 `Super+Shift+O`（Tesseract OCR）已移除。
+截图与 Manggo 截图翻译相互独立：`Super+Shift+S` 走 Noctalia 5.8 内置区域截图（`[shell.screenshot].annotate = false`，需要标注时截图后自行切换）；`Super+S` 走 Manggo 的选区截图翻译。原 `Super+Shift+O`（Tesseract OCR）已移除。
 
 ## 登录自启
 
