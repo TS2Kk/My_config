@@ -31,31 +31,60 @@
 
 ## 键位速查
 
-Hyprland（`Super` 即 Mod，定义在 [`hypr/binds.lua`](hypr/binds.lua)）：
+Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）：
+
+**应用、面板与工具**
 
 | 键 | 作用 |
 |---|---|
-| `Mod+E` | 打开 Luciole 文件管理器 |
-| `Mod+T` | 打开 Kitty |
+| `Mod+E` / `Mod+T` | 打开 Luciole 文件管理器 / Kitty 终端 |
 | `Mod+D` / `Mod+V` | Noctalia 启动器 / 剪贴板面板 |
-| `Super+Alt+L` | 锁屏；`Mod+O` / `Mod+Shift+O` Noctalia 窗口切换器（Alt+Tab 正/反向） |
-| `Mod+H/J/K/L` | 焦点：左/下/上/右（加 `Ctrl` 变成移动/换列） |
-| `Mod+U` / `Mod+I` | 切换左/右工作区（加 `Ctrl` 移动窗口到左/右工作区） |
-| `Mod+,` / `Mod+.` | 将窗口并入当前列 / 弹出当前列（scrolling 布局） |
-| `Mod+[` / `Mod+]` | 智能并入或弹出相邻列（scrolling 布局） |
-| `Mod+R` / `Mod+Shift+R` | 切换列宽预设（scrolling）/ 布局主动作（dwindle/master） |
-| `Mod+C` / `Mod+Ctrl+C` | 居中当前浮窗或 scrolling 活动列 / 适配可见列 |
-| `Mod+F` / `Mod+Shift+F` | 最大化 / 全屏；`Mod+W` 分组 tab、`Mod+Q` 关窗 |
-| `Mod+X` / `Mod+Shift+X` / `Mod+Alt+X` | 切换浮动 / 在平铺与浮动间切焦点 / 切换新窗口默认浮动（居中）或平铺 |
-| `Mod+Shift+Space` | 按当前工作区循环切换布局（`scrolling` → `dwindle` → `master` → `monocle`） |
+| `Alt+Tab` / `Alt+Shift+Tab` | Noctalia 窗口切换器（按住 `Alt` 连按 `Tab` 正/反向切换，松开即跳转） |
+| `Mod+Alt+L` | 锁屏 |
+| `Mod+G` / `Mod+Shift+G` | 切换 Gemini Mini Chat / Gemini Desktop 主窗口 |
+| `Mod+A` / `Mod+S` / `Mod+Shift+A` | Manggo 划词翻译 / 截图翻译 / 输入翻译（自动启动，无需在应用内注册热键） |
+| `Mod+Shift+S` | Noctalia 5.8 内置冻结选区 + 标注截图（存盘到 `~/Pictures/Screenshots`） |
+| `Print` / `Ctrl+Print` / `Alt+Print` | Noctalia 5.8 内置截图：选区 / 整屏 / 窗口 |
+
+**窗口、多显示器与工作区**
+
+| 键 | 作用 |
+|---|---|
+| `Mod+Q` | 关闭当前窗口 |
+| `Mod+H/J/K/L` 或 `Mod+方向键` | 切换焦点：左/下/上/右（`scrolling` 布局下左右按列聚焦） |
+| `Mod+Ctrl+H/J/K/L` 或 `Mod+Ctrl+方向键` | 移动窗口（`scrolling` 布局下左右为换列） |
+| `Mod+Shift+H/J/K/L` 或 `Mod+Shift+方向键` | 切换焦点到左/下/上/右显示器 |
+| `Mod+Shift+Ctrl+H/J/K/L` 或 `Mod+Shift+Ctrl+方向键` | 将当前窗口移至左/下/上/右显示器 |
+| `Mod+1..9` / `Mod+Ctrl+1..9` | 切换到工作区 1–9 / 将窗口移至工作区 1–9 |
+| `Mod+U` / `Mod+I` 或 `Mod+Page_Up` / `Mod+Page_Down` | 切换到上/下一个工作区（加 `Ctrl` 将窗口移至上/下一个工作区） |
 | ``Mod+` `` / ``Mod+Shift+` `` | 显示/隐藏全局便签（`special:scratch`）/ 将窗口移入便签 |
+
+**布局、尺寸、浮动与分组**
+
+| 键 | 作用 |
+|---|---|
+| `Mod+Shift+Space` | 按当前工作区循环切换布局（`scrolling` → `dwindle` → `master` → `monocle`） |
+| `Mod+,` / `Mod+.` | 将窗口并入当前列 / 弹出当前列（`scrolling` 布局） |
+| `Mod+[` / `Mod+]` | 智能并入或弹出左/右相邻列（`scrolling` 布局） |
+| `Mod+R` / `Mod+Shift+R` | 切换下/上一个列宽预设（`scrolling`）；`Mod+R` 在 `dwindle` 切分割、`master` 交换主窗 |
+| `Mod+F` / `Mod+Shift+F` / `Mod+Ctrl+F` | 最大化 / 全屏 / 扩展列宽至可用空间（`scrolling`） |
+| `Mod+C` / `Mod+Ctrl+C` | 居中当前浮窗或 `scrolling` 活动列 / 适配可见列（`scrolling`） |
+| `Mod+-` / `Mod+=`（加 `Shift` 调高度） | 增量缩小/放大宽度（`scrolling` ±10% 列宽，其他布局 ±40px）或高度（±40px），支持长按连发 |
+| `Mod+X` / `Mod+Shift+X` / `Mod+Alt+X` | 切换浮动 / 在平铺与浮动间切焦点 / 热切换新窗口默认浮动（居中）或平铺 |
+| `Mod+W` | 切换窗口分组（标签页组） |
+| `Mod+Tab` / `Mod+Shift+Tab` | 组内切换下一个 / 上一个标签页 |
+
+**鼠标、显示、媒体与会话**
+
+| 键 | 作用 |
+|---|---|
+| `Mod+左键拖动` / `Mod+右键拖动` | 拖动移动窗口 / 拖动调整窗口大小 |
+| `Mod+滚轮` / `Mod+Shift+滚轮` | 切换上/下一个工作区 / 左右切换焦点（滚动列） |
 | `Mod+P` / `Mod+Shift+P` | 循环切换当前拓扑可用显示档位 / 熄屏 |
 | `Mod+Shift+E` / `Ctrl+Alt+Delete` | 退出会话（优先 `uwsm stop`，回退 `hyprctl dispatch exit`） |
-| `Mod+Shift+S` | Noctalia 5.8 内置冻结选区 + 标注截图（存盘到 `~/Pictures/Screenshots`） |
-| `Mod+A` / `Mod+S` / `Mod+Shift+A` | Manggo 划词翻译 / 截图翻译 / 输入翻译（自动启动，无需在应用内注册热键） |
-| `Print` / `Ctrl+Print` / `Alt+Print` | Noctalia 5.8 内置：选区 / 整屏 / 窗口截图 |
-
-媒体键 `Ctrl+Alt+Left/Right` 或 `XF86AudioPrev/Next`，亮度走 `noctalia msg brightness-up/down`（不再用 brightnessctl）。
+| `XF86AudioRaiseVolume` / `LowerVolume` / `Mute` / `MicMute` | 音量 ±2%（上限 150%，连发）/ 扬声器静音 / 麦克风静音（锁屏可用） |
+| `XF86MonBrightnessUp` / `Down` | 亮度升高 / 降低（`noctalia msg brightness-up/down`，不再用 brightnessctl；锁屏可用、连发） |
+| `Ctrl+Alt+Left/Right` 或 `XF86AudioPrev/Next/Play/Pause/Stop` | 媒体上/下一曲及播放/暂停/停止控制（`XF86*` 锁屏可用） |
 
 Hyprland 下截图统一走 Noctalia 5.8 内置（`noctalia msg screenshot-annotate` / `screenshot-region` / `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`）；Niri 共存会话仍保留 `local/bin/screenshot-annotate` 与 `niri/config.kdl` 原绑定。
 
