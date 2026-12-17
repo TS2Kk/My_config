@@ -8,6 +8,7 @@ clash-verge-rev-bin
 drawio-desktop-git
 drm_info-git
 fuck
+gemini-desktop-linux-bin
 google-chrome
 grok-build-bin
 hermes-agent

@@ -224,6 +224,25 @@ window-rule {
     tiled-state false
 }
 
+// Gemini Desktop 的 Mini Chat（标题 "Google Gemini"）与 Speak-to-Window 胶囊（标题 "Stream to Cursor"）
+// 为透明无边框浮窗；上方预留透明区域供回答展开，关闭 focus-ring、border 和 shadow 避免外框包住透明空白。
+// 主窗口（标题固定 "Gemini"）、DevTools 与登录弹窗不受此规则影响，保留默认窗口布局行为。
+window-rule {
+    match app-id=r#"^(com\.google\.Gemini|Gemini)$"# title=r#"^(Google Gemini|Stream to Cursor)$"#
+    open-floating true
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+    draw-border-with-background false
+    focus-ring {
+        off
+    }
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
@@ -247,6 +266,9 @@ binds {
     }
     Mod+S repeat=false hotkey-overlay-title="Translate Screen Area" { spawn "manggo" "--action" "screenshot-translation"; }
     Mod+Shift+A hotkey-overlay-title="Open Translator" { spawn "manggo" "--action" "input-translation"; }
+    // Gemini Desktop：niri 不提供 GlobalShortcuts portal，由 niri 直接调用单实例 CLI 切换窗口。
+    Mod+G repeat=false hotkey-overlay-title="Toggle Gemini Mini Chat" { spawn "gemini-desktop" "--toggle-minichat"; }
+    Mod+Shift+G repeat=false hotkey-overlay-title="Toggle Gemini" { spawn "gemini-desktop" "--toggle"; }
     Ctrl+Alt+Right hotkey-overlay-title="Media Next" { spawn "noctalia" "msg" "media" "next"; }
     Ctrl+Alt+Left hotkey-overlay-title="Media Previous" { spawn "noctalia" "msg" "media" "previous"; }
     Mod+B hotkey-overlay-title="Clipboard" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }

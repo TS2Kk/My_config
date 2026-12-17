@@ -383,6 +383,12 @@ function main(config, profileName) {
     "DOMAIN-SUFFIX,jules.googleapis.com," + AI,
     "DOMAIN-SUFFIX,geller-pa.googleapis.com," + AI,
     "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com," + AI,
+    // Gemini Desktop 本地 Tasks 连接器（gRPC / 附件上传下载）与 Speak-to-Window 语音端点
+    // 注：push.clients6.google.com 为 Google 共享上传域，走 AI 组以保持同区可达
+    "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com," + AI,
+    "DOMAIN-SUFFIX,speechs3proto2-pa.googleapis.com," + AI,
+    "DOMAIN-SUFFIX,contribution.usercontent.google.com," + AI,
+    "DOMAIN,push.clients6.google.com," + AI,
     "DOMAIN-SUFFIX,openai.com," + AI,
     "DOMAIN-SUFFIX,chatgpt.com," + AI,
     "DOMAIN-SUFFIX,oaistatic.com," + AI,

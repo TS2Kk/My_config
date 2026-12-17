@@ -4,6 +4,8 @@ niri/noctalia.kdl	~/.config/niri/noctalia.kdl	user	Noctalia 生成的 niri 焦�
 niri/mycfg-layout.kdl	~/.config/niri/mycfg-layout.kdl	user	默认窗口布局（新窗口模式、列对齐与宽度），由桌面管理面板维护
 xdg-desktop-portal/niri-portals.conf	~/.config/xdg-desktop-portal/niri-portals.conf	user	niri Portal：文件选择 Luciole、访问授权和通知 GTK，截图 wlr，屏幕共享优先 niri
 autostart/com.pylogmon.Manggo.desktop	~/.config/autostart/com.pylogmon.Manggo.desktop	user	Manggo 登录自启（应用管理，保留已有设置）	state
+autostart/com.google.Gemini.desktop	~/.config/autostart/com.google.Gemini.desktop	user	Gemini Desktop 登录静默自启（应用管理，保留已有设置）	state
+gemini-desktop/gemini-desktop-flags.conf	~/.config/gemini-desktop-flags.conf	user	Gemini Desktop Electron Wayland 与 fcitx5 输入法启动参数
 alacritty/alacritty.toml	~/.config/alacritty/alacritty.toml	user	终端主配置
 alacritty/themes/noctalia.toml	~/.config/alacritty/themes/noctalia.toml	user	Noctalia 生成的 Alacritty 配色，缺失时初始化	state
 kitty/kitty.conf	~/.config/kitty/kitty.conf	user	默认终端：字体、透明度、模糊、关闭退出确认与提示音、tmux CSI u 透传与鼠标开链接
