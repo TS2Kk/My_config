@@ -93,6 +93,17 @@ hl.window_rule({
     xray = true,
 })
 
+-- Ignore client-initiated maximize requests from terminals (Hyprland stock suppress-maximize-events pattern):
+-- prevents Kitty's cached window-state="maximized" from trapping launches in a maximize loop
+-- while preserving remember_window_size and manual Super+F maximize.
+hl.window_rule({
+    name = "terminal-suppress-maximize",
+    match = {
+        class = "^(kitty|Alacritty|foot)$",
+    },
+    suppress_event = "maximize",
+})
+
 -- Floating windows: sample real-time windows behind them instead of xray wallpaper
 hl.window_rule({
     name = "floating-realtime-blur",
