@@ -66,12 +66,6 @@ enable_ddcutil = true
 [calendar]
 enabled = true
 
-[control_center.calendar]
-show_events_card = false
-
-[control_center.media]
-show_visualizer = false
-
 [desktop_widgets]
 schema_version = 2
 widget_order = []
@@ -296,9 +290,9 @@ screen_time_enabled = true
 
 [theme]
 builtin = "Tokyo-Night"
-community_palette = "Atuel"
+community_palette = "Doomed"
 custom_palette = "GitHub-Cobalt"
-source = "builtin"
+source = "custom"
 wallpaper_scheme = "faithful"
 
     [theme.templates]
@@ -314,13 +308,13 @@ transition_on_startup = true
     interval_seconds = 600
 
     [wallpaper.default]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
 
     [wallpaper.last]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/srk/Pictures/wallhaven/wallhaven-8g88q2.jpg"
+    path = "/home/srk/Pictures/wallhaven/wallhaven-6lwr2x.jpg"
 
     [wallpaper.monitors.DP-2]
     path = "/home/srk/Pictures/wallhaven/wallhaven-ml2638.png"
@@ -348,3 +342,4 @@ show_label = false
 
 [widget.workspaces]
 change_color_on_hover = false
+show_labels = false

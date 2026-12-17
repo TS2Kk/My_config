@@ -433,6 +433,8 @@ def main(tmp):
     shell_state = tomllib.loads((home / ".local/state/noctalia/settings.toml").read_text())
     repo_state = tomllib.loads((root / "noctalia/settings.toml").read_text())
     builtin_templates = shell_state["theme"]["templates"]["builtin_ids"]
+    assert shell_state["theme"]["source"] == "custom"
+    assert shell_state["theme"]["custom_palette"] == "GitHub-Cobalt"
     assert {"hyprland", "niri", "kitty"} <= set(builtin_templates) and "foot" not in builtin_templates
     assert shell_state["shell"]["screenshot"]["directory"] == "/home/srk/Pictures/Screenshots"
     assert shell_state["bar"]["default"]["start"] == repo_state["bar"]["default"]["start"]
