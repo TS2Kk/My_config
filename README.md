@@ -24,7 +24,7 @@
 
 - 合成器 **Hyprland 0.57 (Lua)**（默认 `scrolling` 滚动式列布局，可按工作区热切 `scrolling`/`dwindle`/`master`/`monocle`；`niri/` 与 `kanshi/` 在 Phase 2 共存保留）；桌面 Shell **Noctalia v5.8**（`extra/noctalia`，二进制 `noctalia`）
 - 登录器 **greetd + noctalia-greeter**（`/etc/greetd/config.toml`），配合 `uwsm` 管理会话
-- 显示：内屏 `eDP-1` 2240x1400@60.002、缩放 1.166667、启用 VRR。外接 HKC G27H2Max 2560x1440@200、缩放 1。Hyprland 下由原生 Lua 模块 [`hypr/monitors.lua`](hypr/monitors.lua) 管理热插拔与档位切换（`kanshi.service` 通过 `systemd/user/kanshi.service.d/10-not-hyprland.conf` 在 Hyprland 会话自动跳过，仅在 Niri 共存会话生效）。
+- 显示：内屏 `eDP-1` 2240x1400@60.002、缩放 1.25、启用 VRR。外接 HKC G27H2Max 2560x1440@200、缩放 1。Hyprland 下由原生 Lua 模块 [`hypr/monitors.lua`](hypr/monitors.lua) 管理热插拔防抖与档位切换（`kanshi.service` 通过 `systemd/user/kanshi.service.d/10-not-hyprland.conf` 在 Hyprland 会话自动跳过，仅在 Niri 共存会话生效）。
 - 默认终端 Kitty，使用 CaskaydiaCove Nerd Font Mono 11 pt、Noctalia 配色、85% 背景不透明度和合成器毛玻璃模糊。Shell 使用 zsh + oh-my-zsh（`/usr/share/oh-my-zsh`）+ powerlevel10k。
 - 输入法 fcitx5，当前默认 `pinyin`；Hyprland 使用原生 XWayland（Niri 共存会话仍保留 `xwayland-satellite`）
 - 代理统一 `127.0.0.1:7897`（Clash Verge）；防火墙 firewalld（`nftables.service` 未启用）
@@ -37,13 +37,16 @@ Hyprland（`Super` 即 Mod，定义在 [`hypr/binds.lua`](hypr/binds.lua)）：
 |---|---|
 | `Mod+E` | 打开 Luciole 文件管理器 |
 | `Mod+T` | 打开 Kitty |
-| `Mod+D` / `Mod+B` | Noctalia 启动器 / 剪贴板面板 |
-| `Super+Alt+L` | 锁屏；`Mod+O` Noctalia 窗口切换器 |
+| `Mod+D` / `Mod+V` | Noctalia 启动器 / 剪贴板面板 |
+| `Super+Alt+L` | 锁屏；`Mod+O` / `Mod+Shift+O` Noctalia 窗口切换器（Alt+Tab 正/反向） |
 | `Mod+H/J/K/L` | 焦点：左/下/上/右（加 `Ctrl` 变成移动/换列） |
+| `Mod+U` / `Mod+I` | 切换左/右工作区（加 `Ctrl` 移动窗口到左/右工作区） |
 | `Mod+,` / `Mod+.` | 将窗口并入当前列 / 弹出当前列（scrolling 布局） |
 | `Mod+[` / `Mod+]` | 智能并入或弹出相邻列（scrolling 布局） |
 | `Mod+R` / `Mod+Shift+R` | 切换列宽预设（scrolling）/ 布局主动作（dwindle/master） |
-| `Mod+F` / `Mod+Shift+F` | 最大化 / 全屏；`Mod+V` 浮动、`Mod+W` 分组 tab、`Mod+Q` 关窗 |
+| `Mod+C` / `Mod+Ctrl+C` | 居中当前浮窗或 scrolling 活动列 / 适配可见列 |
+| `Mod+F` / `Mod+Shift+F` | 最大化 / 全屏；`Mod+W` 分组 tab、`Mod+Q` 关窗 |
+| `Mod+X` / `Mod+Shift+X` / `Mod+Alt+X` | 切换浮动 / 在平铺与浮动间切焦点 / 切换新窗口默认浮动（居中）或平铺 |
 | `Mod+Shift+Space` | 按当前工作区循环切换布局（`scrolling` → `dwindle` → `master` → `monocle`） |
 | ``Mod+` `` / ``Mod+Shift+` `` | 显示/隐藏全局便签（`special:scratch`）/ 将窗口移入便签 |
 | `Mod+P` / `Mod+Shift+P` | 循环切换当前拓扑可用显示档位 / 熄屏 |
@@ -170,7 +173,7 @@ greetd 的两个文件（`/etc/greetd/config.toml`、`/etc/pam.d/greetd`）装�
 | `docked-dp2-external` | 内屏和 DP-2 已连接（`Mod+P` 切换） | 仅启用 `DP-2`，位置 `0x0` |
 | `mobile` | 仅内屏已连接 | 启用 `eDP-1`，位置 `0x0`，启用 VRR |
 
-Hyprland 会话下，[`hypr/monitors.lua`](hypr/monitors.lua) 监听 `hyprland.start`、`monitor.added` 和 `monitor.removed` 事件自动应用默认档位，按 `Mod+P` 或在 Desktop 面板点击档位按钮（`mycfg-desktop display-switch <profile>` / `display-cycle`）即时切换。`systemd/user/kanshi.service.d/10-not-hyprland.conf` 确保 `kanshi.service` 在 Hyprland 下不启动，仅在 Phase 2 共存的 Niri 会话继续使用 [`kanshi/config`](kanshi/config)。
+Hyprland 会话下，[`hypr/monitors.lua`](hypr/monitors.lua) 监听 `hyprland.start`、`monitor.added`（300ms 防抖）和 `monitor.removed`（1500ms 防抖，防止 DPMS 唤醒时 DisplayPort HPD 瞬断导致输出反复开关）事件自动应用默认档位，按 `Mod+P` 或在 Desktop 面板点击档位按钮（`mycfg-desktop display-switch <profile>` / `display-cycle`）即时切换。`systemd/user/kanshi.service.d/10-not-hyprland.conf` 确保 `kanshi.service` 在 Hyprland 下不启动，仅在 Phase 2 共存的 Niri 会话继续使用 [`kanshi/config`](kanshi/config)。
 
 ## Noctalia v5
 

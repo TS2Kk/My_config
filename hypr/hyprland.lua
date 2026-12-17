@@ -80,7 +80,8 @@ hl.config({
 
     input = {
         numlock_by_default = true,
-        follow_mouse = 1,
+        follow_mouse = 0,
+        mouse_refocus = false,
         -- Global pointer defaults match external mouse (VGN Wireless Link-KM): -0.8 adaptive
         sensitivity = -0.8,
         accel_profile = "adaptive",
@@ -101,6 +102,10 @@ hl.config({
         force_default_wallpaper = 0,
         background_color = "rgb(0d1117)",
         focus_on_activate = true,
+        allow_session_lock_restore = true,
+        key_press_enables_dpms = true,
+        mouse_move_enables_dpms = true,
+        mouse_move_focuses_monitor = false,
     },
 
     binds = {
@@ -167,8 +172,8 @@ hl.animation({
 local monitors = require("monitors")
 monitors.setup()
 
-require("rules")
-require("binds").setup(monitors)
+local rules = require("rules")
+require("binds").setup(monitors, rules)
 
 -- Noctalia auto-generated color theme (~/.config/hypr/noctalia.lua)
 -- Keeping literal `require("noctalia")` prevents noctalia apply.sh from appending duplicates.

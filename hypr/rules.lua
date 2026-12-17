@@ -1,5 +1,7 @@
 -- Layer rules (Noctalia real-time frosted glass) & Window rules
 
+local M = {}
+
 -- Noctalia top bar: real-time blur without xray artifacts
 hl.layer_rule({
     name = "noctalia-bar-blur",
@@ -21,6 +23,21 @@ hl.layer_rule({
     blur_popups = true,
     xray = false,
     ignore_alpha = 0.22,
+})
+
+-- Default: open new windows floating and centered (matching Niri's open-floating default).
+-- Declared first among window rules so app-specific rules below take precedence; excludes
+-- fcitx5 candidate popups and Gemini mini overlays via Hyprland RE2 `negative:` match syntax
+-- so cursor-anchored / bottom-right positioning is never overridden by `center`.
+local default_float_rule = hl.window_rule({
+    name = "default-open-floating",
+    enabled = true,
+    match = {
+        class = "negative:^fcitx$",
+        title = "negative:^(Fcitx5 Input Window|Google Gemini|Stream to Cursor)$",
+    },
+    float = true,
+    center = true,
 })
 
 -- Picture-in-Picture (Firefox & Chrome): float and pin across workspaces
@@ -134,3 +151,23 @@ hl.window_rule({
     },
     no_screen_share = true,
 })
+
+function M.is_default_float()
+    if default_float_rule and type(default_float_rule.is_enabled) == "function" then
+        return default_float_rule:is_enabled() == true
+    end
+    return false
+end
+
+function M.toggle_default_float()
+    if not default_float_rule or type(default_float_rule.set_enabled) ~= "function" then
+        return false
+    end
+    local next_state = not M.is_default_float()
+    default_float_rule:set_enabled(next_state)
+    local msg = next_state and "New Windows: Floating (Centered)" or "New Windows: Tiled"
+    hl.exec_cmd("noctalia msg notification-show 'Window Mode' '" .. msg .. "'")
+    return next_state
+end
+
+return M

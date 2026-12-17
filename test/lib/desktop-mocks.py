@@ -20,7 +20,7 @@ def apply_hypr_profile(monitors, profile):
     by_name = {item["name"]: item for item in monitors}
     if profile == "mobile":
         if "eDP-1" in by_name:
-            by_name["eDP-1"].update(disabled=False, x=0, y=0, scale=1.166667, vrr=True)
+            by_name["eDP-1"].update(disabled=False, x=0, y=0, scale=1.25, vrr=True)
     elif profile == "docked-dp1":
         if "DP-1" in by_name:
             by_name["DP-1"].update(disabled=False, x=0, y=0, scale=1.0, vrr=False)
@@ -30,12 +30,12 @@ def apply_hypr_profile(monitors, profile):
         if "DP-1" in by_name:
             by_name["DP-1"].update(disabled=False, x=0, y=0, scale=1.0, vrr=False)
         if "eDP-1" in by_name:
-            by_name["eDP-1"].update(disabled=False, x=2560, y=0, scale=1.166667, vrr=True)
+            by_name["eDP-1"].update(disabled=False, x=2560, y=0, scale=1.25, vrr=True)
     elif profile == "docked-dp2":
         if "DP-2" in by_name:
             by_name["DP-2"].update(disabled=False, x=0, y=0, scale=1.0, vrr=False)
         if "eDP-1" in by_name:
-            by_name["eDP-1"].update(disabled=False, x=2560, y=0, scale=1.166667, vrr=True)
+            by_name["eDP-1"].update(disabled=False, x=2560, y=0, scale=1.25, vrr=True)
     elif profile == "docked-dp2-external":
         if "DP-2" in by_name:
             by_name["DP-2"].update(disabled=False, x=0, y=0, scale=1.0, vrr=False)

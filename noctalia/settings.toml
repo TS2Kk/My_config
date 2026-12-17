@@ -1,7 +1,7 @@
 config_version = 20
 
 [accessibility]
-ui_scale = 1.1500000096857548
+ui_scale = 1.0
 
 [audio]
 enable_sounds = true

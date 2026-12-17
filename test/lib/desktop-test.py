@@ -500,7 +500,7 @@ def main(tmp):
     # Hyprland-native display tests
     monitors_path = tmp / "monitors.json"
     edp_on = {"name": "eDP-1", "width": 2240, "height": 1400, "refreshRate": 60.002,
-              "scale": 1.166667, "x": 0, "y": 0, "vrr": True, "disabled": False}
+              "scale": 1.25, "x": 0, "y": 0, "vrr": True, "disabled": False}
     edp_off = edp_on | {"disabled": True}
     dp1_on = {"name": "DP-1", "width": 2560, "height": 1440, "refreshRate": 200.0,
               "scale": 1.0, "x": 0, "y": 0, "vrr": False, "disabled": False}

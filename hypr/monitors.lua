@@ -11,7 +11,7 @@ local M = {}
 local EDP_BASE = {
     output = "eDP-1",
     mode = "2240x1400@60.002",
-    scale = 1.166667,
+    scale = 1.25,
     vrr = 1,
 }
 
@@ -82,6 +82,16 @@ local TOPOLOGY_PROFILES = {
 local applying = false
 local last_topology = nil
 local current_profile = nil
+local pending_timer = nil
+
+local function cancel_pending_reconcile()
+    if pending_timer ~= nil then
+        pcall(function()
+            pending_timer:set_enabled(false)
+        end)
+        pending_timer = nil
+    end
+end
 
 local function detect_topology(exclude_name)
     local ok, list = pcall(hl.get_monitors, { all = true })
@@ -154,6 +164,25 @@ local function reconcile(force, exclude_name)
     apply_profile(candidates[1], false)
 end
 
+local function schedule_reconcile(delay_ms, fallback_exclude_name)
+    cancel_pending_reconcile()
+    if type(hl.timer) ~= "function" then
+        reconcile(false, fallback_exclude_name)
+        return
+    end
+    local timer_handle = nil
+    timer_handle = hl.timer(function()
+        if pending_timer == timer_handle then
+            pending_timer = nil
+        end
+        reconcile(false, nil)
+    end, {
+        timeout = delay_ms,
+        type = "oneshot",
+    })
+    pending_timer = timer_handle
+end
+
 function M.apply(name)
     if applying then
         return false, "already applying"
@@ -161,6 +190,7 @@ function M.apply(name)
     if type(name) ~= "string" or not PROFILES[name] then
         return false, "unknown profile: " .. tostring(name)
     end
+    cancel_pending_reconcile()
     local topology, count = detect_topology(nil)
     local candidates = TOPOLOGY_PROFILES[topology] or TOPOLOGY_PROFILES.mobile
     if count > 0 then
@@ -183,6 +213,7 @@ function M.cycle()
     if applying then
         return
     end
+    cancel_pending_reconcile()
     local topology = detect_topology(nil)
     last_topology = topology
     local candidates = TOPOLOGY_PROFILES[topology] or TOPOLOGY_PROFILES.mobile
@@ -215,9 +246,11 @@ function M.setup()
     })
 
     -- Initial apply (works on reload and when monitors are already enumerated)
+    cancel_pending_reconcile()
     reconcile(true, nil)
 
     hl.on("hyprland.start", function()
+        cancel_pending_reconcile()
         reconcile(true, nil)
     end)
 
@@ -225,8 +258,10 @@ function M.setup()
         if applying then
             return
         end
-        -- Ignore re-enabling eDP-1 when physical topology did not change
-        reconcile(false, nil)
+        -- Debounce 300ms and cancel any pending monitor.removed timer:
+        -- if DP-1 returned during DPMS wake, topology == last_topology so reconcile is a no-op
+        -- and eDP-1 is never flashed on/off.
+        schedule_reconcile(300, nil)
     end)
 
     hl.on("monitor.removed", function(mon)
@@ -234,8 +269,9 @@ function M.setup()
             return
         end
         local removed = mon and mon.name or nil
-        -- Ignoring disabling eDP-1 is handled automatically because detect_topology checks DP-1/DP-2
-        reconcile(false, removed)
+        -- Debounce 1500ms so brief DPMS-wake DisplayPort HPD drops never synchronously
+        -- toggle eDP-1 on and off (prevents wl_registry global wl_output race crashes).
+        schedule_reconcile(1500, removed)
     end)
 end
 

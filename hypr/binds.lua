@@ -50,16 +50,17 @@ local function cycle_workspace_layout()
     hl.exec_cmd("noctalia msg notification-show 'Workspace Layout' 'Workspace " .. tostring(ws.id) .. " -> " .. target .. "'")
 end
 
-function M.setup(monitors)
+function M.setup(monitors, rules)
     local mod = "SUPER"
 
     -- Core applications & Noctalia panels
     hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"), { description = "Open File Manager: Luciole" })
     hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty"), { description = "Open Terminal: Kitty" })
     hl.bind(mod .. " + D", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"), { description = "Application Launcher" })
-    hl.bind(mod .. " + B", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"), { description = "Clipboard" })
+    hl.bind(mod .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"), { description = "Clipboard" })
     hl.bind(mod .. " + ALT + L", hl.dsp.exec_cmd("noctalia msg session lock"), { description = "Lock Screen" })
-    hl.bind(mod .. " + O", hl.dsp.exec_cmd("noctalia msg window-switcher"), { description = "Window Switcher" })
+    hl.bind(mod .. " + O", hl.dsp.exec_cmd("noctalia msg window-switcher hold"), { description = "Window Switcher (Alt+Tab)" })
+    hl.bind(mod .. " + SHIFT + O", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"), { description = "Window Switcher Reverse" })
 
     -- Screenshots (Noctalia 5.8 built-in freeze + annotate)
     hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-annotate"), { description = "Screenshot & Annotate (Noctalia)" })
@@ -158,12 +159,12 @@ function M.setup(monitors)
     -- Relative workspace navigation
     hl.bind(mod .. " + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
     hl.bind(mod .. " + Page_Up", hl.dsp.focus({ workspace = "r-1" }))
-    hl.bind(mod .. " + U", hl.dsp.focus({ workspace = "r+1" }))
-    hl.bind(mod .. " + I", hl.dsp.focus({ workspace = "r-1" }))
+    hl.bind(mod .. " + U", hl.dsp.focus({ workspace = "r-1" }))
+    hl.bind(mod .. " + I", hl.dsp.focus({ workspace = "r+1" }))
     hl.bind(mod .. " + CTRL + Page_Down", hl.dsp.window.move({ workspace = "r+1" }))
     hl.bind(mod .. " + CTRL + Page_Up", hl.dsp.window.move({ workspace = "r-1" }))
-    hl.bind(mod .. " + CTRL + U", hl.dsp.window.move({ workspace = "r+1" }))
-    hl.bind(mod .. " + CTRL + I", hl.dsp.window.move({ workspace = "r-1" }))
+    hl.bind(mod .. " + CTRL + U", hl.dsp.window.move({ workspace = "r-1" }))
+    hl.bind(mod .. " + CTRL + I", hl.dsp.window.move({ workspace = "r+1" }))
 
     -- Mouse wheel workspace & column scrolling
     hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
@@ -190,7 +191,15 @@ function M.setup(monitors)
     hl.bind(mod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Toggle Fullscreen" })
     hl.bind(mod .. " + CTRL + F", layout_bind({ scrolling = hl.dsp.layout("fit expand") }), { description = "Expand Column to Available Width" })
 
-    hl.bind(mod .. " + C", layout_bind({ scrolling = hl.dsp.layout("fit active") }), { description = "Fit / Center Active Column" })
+    -- Center floating window (work area) or center active column in scrolling layout
+    hl.bind(mod .. " + C", function()
+        local win = hl.get_active_window()
+        if win and win.floating then
+            hl.dispatch(hl.dsp.window.center())
+        elseif active_layout() == "scrolling" then
+            hl.dispatch(hl.dsp.layout("center"))
+        end
+    end, { description = "Center Floating Window / Scrolling Column" })
     hl.bind(mod .. " + CTRL + C", layout_bind({ scrolling = hl.dsp.layout("fit visible") }), { description = "Fit Visible Columns" })
 
     -- Incremental resize (layout-aware)
@@ -205,9 +214,9 @@ function M.setup(monitors)
     hl.bind(mod .. " + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
     hl.bind(mod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 
-    -- Floating & tiled/floating focus toggle
-    hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle Floating" })
-    hl.bind(mod .. " + SHIFT + V", function()
+    -- Floating & tiled/floating focus controls + default-open-floating toggle
+    hl.bind(mod .. " + X", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle Floating" })
+    hl.bind(mod .. " + SHIFT + X", function()
         local win = hl.get_active_window()
         if not win then
             return
@@ -217,6 +226,11 @@ function M.setup(monitors)
             tiled = win.floating,
         }))
     end, { description = "Switch Focus Between Tiled and Floating" })
+    hl.bind(mod .. " + ALT + X", function()
+        if rules and rules.toggle_default_float then
+            rules.toggle_default_float()
+        end
+    end, { description = "Toggle New Windows Default Floating / Tiled" })
 
     -- Tabbed window groups
     hl.bind(mod .. " + W", hl.dsp.group.toggle(), { description = "Toggle Window Group (Tabbed)" })
