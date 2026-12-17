@@ -1,4 +1,4 @@
--- Keybindings (migrated from My_config/niri/config.kdl + Hyprland layout-switch & scratchpad)
+-- Hyprland 0.57 native keybindings (migrated from archived Niri config + layout-switch & scratchpad)
 
 local M = {}
 
@@ -40,8 +40,11 @@ local function make_discrete_swipe(axis, threshold, on_neg, on_pos)
     }
 end
 
-local function active_layout()
-    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+local function active_workspace()
+    return (hl.get_active_special_workspace and hl.get_active_special_workspace()) or hl.get_active_workspace()
+end
+
+local function layout_for(ws)
     if ws and ws.tiled_layout and ws.tiled_layout ~= "" then
         return ws.tiled_layout
     end
@@ -49,6 +52,10 @@ local function active_layout()
         return workspace_layouts[ws.id]
     end
     return "scrolling"
+end
+
+local function active_layout()
+    return layout_for(active_workspace())
 end
 
 local function layout_bind(map)
@@ -64,11 +71,11 @@ local function layout_bind(map)
 end
 
 local function cycle_workspace_layout()
-    local ws = hl.get_active_workspace()
+    local ws = active_workspace()
     if not ws then
         return
     end
-    local current = active_layout()
+    local current = layout_for(ws)
     local next_idx = 1
     for i, name in ipairs(LAYOUT_ORDER) do
         if name == current then
@@ -77,12 +84,13 @@ local function cycle_workspace_layout()
         end
     end
     local target = LAYOUT_ORDER[next_idx]
+    local rule_workspace = ws.special and ws.name or tostring(ws.id)
     workspace_layouts[ws.id] = target
     hl.workspace_rule({
-        workspace = tostring(ws.id),
+        workspace = rule_workspace,
         layout = target,
     })
-    hl.exec_cmd("noctalia msg notification-show 'Workspace Layout' 'Workspace " .. tostring(ws.id) .. " -> " .. target .. "'")
+    hl.exec_cmd("noctalia msg notification-show 'Workspace Layout' 'Workspace " .. rule_workspace .. " -> " .. target .. "'")
 end
 
 function M.setup(monitors, rules)

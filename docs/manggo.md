@@ -93,7 +93,7 @@ Portal 前端在启动时读取路由，下次登录 Hyprland 时生效。要在
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-可以从 Manggo 界面发起一次截图来检查 Portal。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 内置截图标注。查看 Portal 错误日志：
+可以从 Manggo 界面发起一次截图来检查 Portal。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 5.8 内置区域截图（`screenshot-region`，`annotate = false`，需要标注时截图后自行切换）。查看 Portal 错误日志：
 
 ```sh
 journalctl --user -b -u xdg-desktop-portal.service \

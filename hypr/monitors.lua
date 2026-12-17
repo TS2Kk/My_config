@@ -175,7 +175,8 @@ local function schedule_reconcile(delay_ms, fallback_exclude_name)
         if pending_timer == timer_handle then
             pending_timer = nil
         end
-        reconcile(false, fallback_exclude_name)
+        -- After the debounce, live monitor state is settled; a stale exclude name could disable a reconnected monitor.
+        reconcile(false, nil)
     end, {
         timeout = delay_ms,
         type = "oneshot",
