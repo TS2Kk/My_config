@@ -75,7 +75,9 @@ jdk21-openjdk
 jq
 jre17-openjdk
 kdenlive
+keyd
 kitty
+
 layer-shell-qt
 libfprint
 libpulse
