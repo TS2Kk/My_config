@@ -97,7 +97,7 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `XF86MonBrightnessUp` / `Down` | 亮度升高 / 降低（`noctalia msg brightness-up/down`，不再用 brightnessctl；锁屏可用、连发） |
 | `Ctrl+Alt+Left/Right` 或 `XF86AudioPrev/Next/Play/Pause/Stop` | 媒体上/下一曲及播放/暂停/停止控制（`XF86*` 锁屏可用） |
 
-截图统一走 Noctalia 5.8 内置：`Mod+Shift+S` 与 `Print` 调 `noctalia msg screenshot-region` 做区域截图（`[shell.screenshot].annotate = false`，不会自动进入标注；需要标注时在截图后的通知里点标注或手动 `noctalia msg annotate <file>`），`Ctrl+Print` / `Alt+Print` 分别调 `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`；`noctalia msg screenshot-annotate` 仍可作为显式实时标注命令使用但不再绑定。旧的 `screenshot-annotate` / `satty` / `grim` / `slurp` 链路已随 Niri 退役归档。
+截图统一走 Noctalia 5.8 内置：`Mod+Shift+S` 与 `Print` 调 `noctalia msg screenshot-region` 做区域截图（`[shell.screenshot].annotate = false`，不会自动进入标注；需要标注时在截图后的通知里点标注或手动 `noctalia msg annotate <file>`），`Ctrl+Print` / `Alt+Print` 分别调 `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`；`noctalia msg screenshot-annotate` 仍可作为显式实时标注命令使用但不再绑定。旧的 `screenshot-annotate` / `satty` 链路已随 Niri 退役归档；`grim` 与 `slurp` 保留为 `xdg-desktop-portal-hyprland` Screenshot 后端依赖（`grim` 必需，`slurp` 用于交互选区），不再用于 Noctalia 快捷键截图。
 
 Hyprland 的 Portal 路由定义在 [`xdg-desktop-portal/hyprland-portals.conf`](xdg-desktop-portal/hyprland-portals.conf)：文件选择走 `luciole;gtk;`，访问授权与通知走 `gtk;`，截图 / 录屏 / 全局快捷键全部走原生 `hyprland;`。旧的 `niri-portals.conf` 与 `niri-screenshare` 生成的通用 `portals.conf` 已退役，由迁移按哈希清理。 [Manggo 安装与故障处理](docs/manggo.md) · [历史屏幕共享验收（Niri，已归档）](archive/niri-kanshi/docs/screencast-acceptance.md)
 
@@ -235,7 +235,7 @@ greetd 的两个文件（`/etc/greetd/config.toml`、`/etc/pam.d/greetd`）装�
 
 ## 输入法
 
-fcitx5。`fcitx5/profile` 的留档默认输入法是 `pinyin`，该文件按运行状态管理，普通安装保留实机已有选择；不再收录 `conf/cached_layouts` 缓存。切换键 `Ctrl+Shift`，另绑 `Alt+Shift`。
+fcitx5。`fcitx5/profile` 的留档默认输入法是 `pinyin`，该文件按运行状态管理，普通安装保留实机已有选择；不再收录 `conf/cached_layouts` 缓存。切换键 `Ctrl+Shift`（另保留 `Hangul`），并保留主人常用的 `Alt+Shift`（`ActivateKeys`/`DeactivateKeys`）用于激活/停用中文输入；`Alt+Shift` 与 Hyprland 的 `Alt+Shift+Tab` 反向切窗存在重叠，但为保证日常输入暂保持该绑定。拼写插件 `spell` 已在 `fcitx5/config` 的 `DisabledAddons` 中禁用，避免 Enchant 加载未安装的 nuspell / hspell / libvoikko / aspell 后端时刷告警；拼音与云拼音不受影响，英文候选建议关闭。
 云拼音已开启，配置为 `fcitx5/conf/pinyin.conf` 中的 `CloudPinyinEnabled=True`；拼音、繁简转换和标点配置按实机留档。
 环境变量在 `/etc/environment`：`QT_IM_MODULE` / `SDL_IM_MODULE` / `GLFW_IM_MODULE` / `XMODIFIERS`；`GTK_IM_MODULE` 是注释掉的——GTK 应用走原生 text-input，不需要它。
 

@@ -1,6 +1,6 @@
 # Manggo：Hyprland 下的中英翻译
 
-本机 `pacman -Q manggo` 记录为 `manggo 1.4.1-1`；`-1` 是 Arch 包的发布号，不是应用自己的版本号。命令为小写的 `manggo`，入口 `/usr/bin/manggo` 指向 `/usr/lib/manggo/manggo`。包由 pacman 记录和升级；这里只作当日记录，普通装机不按固定版本处理。 [AUR manggo](https://aur.archlinux.org/packages/manggo) · [Manggo 更新清单](https://manggo.pylogmon.cn/assets/update-linux-amd64.json)
+本机 `pacman -Q manggo` 记录为 `manggo 1.4.1-1`；`-1` 是 Arch 包的发布号，不是应用自己的版本号。命令为小写的 `manggo`，入口 `/usr/bin/manggo` 指向 `/opt/manggo/manggo`。包由 pacman 记录和升级；这里只作当日记录，普通装机不按固定版本处理。 [AUR manggo](https://aur.archlinux.org/packages/manggo) · [Manggo 更新清单](https://manggo.pylogmon.cn/assets/update-linux-amd64.json)
 
 ## 安装与恢复
 
@@ -8,14 +8,15 @@
 
 ```sh
 sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-hyprland \
-    xdg-desktop-portal-gtk luciole wl-clipboard libnotify gtk4-layer-shell
+    xdg-desktop-portal-gtk luciole wl-clipboard libnotify gtk4-layer-shell \
+    grim slurp
 yay -S --needed manggo          # 本机当前为 1.4.1-1，以安装时为准
 pacman -Q manggo                # manggo 1.4.1-1；-1 是 Arch 包发布号
 manggo --version                # 上游应用版本；不保证带 Arch 的 -1
 command -v manggo               # /usr/bin/manggo
 ```
 
-随后按仓库根目录的装机流程运行 `./install.sh --apply`。MANIFEST 包含 Hyprland 快捷键（`hypr/binds.lua`）、Hyprland Portal 路由（`xdg-desktop-portal/hyprland-portals.conf`）和 Manggo 自启文件。若之前用过本地配方，先按本节装回 AUR 包，避免 pacman 同时保留旧的 `/opt/manggo` 文件和新的 AUR 包。
+随后按仓库根目录的装机流程运行 `./install.sh --apply`。MANIFEST 包含 Hyprland 快捷键（`hypr/binds.lua`）、Hyprland Portal 路由（`xdg-desktop-portal/hyprland-portals.conf`）和 Manggo 自启文件。若之前用过本地配方，先按本节装回 AUR 包，再由包管理器统一管理 `/opt/manggo` 文件。
 
 ### 旧版本地配方（回退）
 
@@ -27,7 +28,7 @@ command -v manggo               # /usr/bin/manggo
 sudo pacman -U manggo-1.3.9-0.1-x86_64.pkg.tar.zst
 ```
 
-回退结束后重新安装 AUR 包即可回到 `/usr/lib/manggo/` 的包管理器布局。
+回退结束后重新安装 AUR 包即可恢复由包管理器管理的 `/opt/manggo/` 布局。
 
 在 Manggo 内设置翻译服务和目标语言。本机使用简体中文为默认目标语言、英语为备用目标语言。应用设置和服务凭据由 Manggo 管理，恢复时在应用内配置。
 
@@ -48,7 +49,7 @@ sudo pacman -Rns crow-translate
 | 按键 | 操作 | 处理方式 |
 |---|---|---|
 | `Super+A` | 选中文字后翻译 | 读取 Wayland 主选区并交给 `selection-text <text>`（空选区静默跳过，避免虚拟键盘注入触发 Caps Lock 或弹空窗） |
-| `Super+S` | 框选屏幕区域后翻译 | 直接调用 Manggo 原生 `screenshot-translation`（使用内置 PaddleOCR，需 `gtk4-layer-shell` 以启用 Wayland 全屏覆盖层） |
+| `Super+S` | 框选屏幕区域后翻译 | 调用 Manggo 原生 `screenshot-translation`（经 `org.freedesktop.portal.Screenshot` 取全屏图，再用 `gtk4-layer-shell` 覆盖层做选区与 OCR） |
 | `Super+Shift+A` | 打开输入翻译窗口，输入或粘贴文字 | `input-translation` |
 
 这些键由 `hypr/binds.lua` 注册，通过 `manggo --action <动作>` 调用。Manggo 未运行时会自动启动，已运行时转发给现有实例。应用内无需重复注册热键。
@@ -87,13 +88,25 @@ systemctl --user status app-com.pylogmon.Manggo@autostart.service
 
 早期 Niri 共存配置曾把 Screenshot 和 Access 交给 GNOME、Screenshot 交给 wlr，出现过 `Unknown method 'InteractiveScreenshot'`、`Failed to show access dialog` 以及 Manggo 提示“桌面拒绝了截图请求，或截图失败”。当前 Hyprland 路由由 `xdg-desktop-portal-hyprland` 提供 Screenshot/ScreenCast/GlobalShortcuts，GTK 提供 Access/Notification，Luciole 提供文件选择；`niri-screenshare`、`xdg-desktop-portal-wlr`、`xdg-desktop-portal-gnome` 和旧的 `niri-portals.conf` 已在 Phase 3 退役。[历史屏幕共享验收（Niri，已归档）](../archive/niri-kanshi/docs/screencast-acceptance.md)
 
+`xdg-desktop-portal-hyprland` 在启动时检查 `grim`：缺失时不会注册 `org.freedesktop.impl.portal.Screenshot`，前端调用只得到 `A backend call failed: Unknown method Screenshot or interface org.freedesktop.impl.portal.Screenshot`，Manggo 显示“桌面拒绝了截图请求，或截图失败”；`slurp` 用于 Portal 交互选区。两者是 Hyprland Screenshot 后端依赖，不属于 Niri 退役包，不能随退役清理卸载。缺失时安装并重启两个服务：
+
+```sh
+sudo pacman -S --needed grim slurp
+systemctl --user restart xdg-desktop-portal-hyprland.service xdg-desktop-portal.service
+gdbus introspect --session --dest org.freedesktop.impl.portal.desktop.hyprland \
+    --object-path /org/freedesktop/portal/desktop | grep -F org.freedesktop.impl.portal.Screenshot
+mycfg-desktop portal-status
+```
+
+`mycfg-desktop portal-status` 通过 D-Bus introspection 核对运行中的后端是否真正导出各接口，并显示 Screenshot 后端的 `grim`/`slurp` 探测结果与 `ready`/`interactive_ready` 状态，避免把静态 `.portal` 声明误报为可用。
+
 Portal 前端在启动时读取路由，下次登录 Hyprland 时生效。要在当前会话加载，先结束进行中的屏幕共享和其他 Portal 请求，再重启前端。
 
 ```sh
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-可以从 Manggo 界面发起一次截图来检查 Portal。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 5.8 内置区域截图（`screenshot-region`，`annotate = false`，需要标注时截图后自行切换）。查看 Portal 错误日志：
+可以从 Manggo 界面发起一次截图来检查 Portal，并用 `mycfg-desktop portal-status` 确认 `screenshot.ready` 为 `true`。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 5.8 内置区域截图（`screenshot-region`，`annotate = false`，需要标注时截图后自行切换）。查看 Portal 错误日志：
 
 ```sh
 journalctl --user -b -u xdg-desktop-portal.service \

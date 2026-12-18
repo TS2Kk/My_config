@@ -31,6 +31,7 @@ fcitx5/conf/notifications.conf	~/.config/fcitx5/conf/notifications.conf	user	输
 fcitx5/conf/pinyin.conf	~/.config/fcitx5/conf/pinyin.conf	user	输入法组件配置
 fcitx5/conf/punctuation.conf	~/.config/fcitx5/conf/punctuation.conf	user	输入法组件配置
 fcitx5/conf/spell.conf	~/.config/fcitx5/conf/spell.conf	user	输入法组件配置
+home/.config/kwalletrc	~/.config/kwalletrc	user	禁用 KWallet/ksecretd，Secret Service 唯一由 pass-secret-service 提供
 local/share/fcitx5/themes/carbon-dark/	~/.local/share/fcitx5/themes/carbon-dark/	user	Fcitx5 Carbon / GitHub Dark 极简主题
 noctalia/config.toml	~/.config/noctalia/config.toml	user	noctalia v5 声明式配置
 noctalia/palettes/	~/.config/noctalia/palettes/	user	noctalia 自定义配色方案
@@ -52,7 +53,6 @@ local/completions/_ctfrun	~/.oh-my-zsh/custom/completions/_ctfrun	user	ctfrun/ct
 local/bin/hmcl-bin	~/.local/bin/hmcl-bin	user	HMCL 的 java/xwayland 包装
 local/bin/mailsend	~/.local/bin/mailsend	user	命令行发信：复用 Thunderbird 凭据（password / Gmail XOAUTH2），不落明文密码
 local/bin/mycfg-desktop	~/.local/bin/mycfg-desktop	user	桌面管理命令入口（Hyprland 显示档位、Portal 只读检查、默认应用与维护）
-local/share/dbus-1/services/org.freedesktop.FileManager1.service	~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service	user	FileManager1 交给 Luciole（优先于 Nautilus 的系统服务文件）
 local/lib/mycfg-desktop/	~/.local/lib/mycfg-desktop/	user	Hyprland 显示档位、Portal 检查、默认应用与维护检查实现
 micmute-led/micmute-led-sync.sh	~/.local/bin/micmute-led-sync.sh	user	麦克风静音 LED 同步脚本
 micmute-led/micmute-led-sync.service	~/.config/systemd/user/micmute-led-sync.service	user	对应 user 服务

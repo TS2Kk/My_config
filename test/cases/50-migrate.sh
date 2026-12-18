@@ -355,11 +355,16 @@ for text in \
   'rm -f ~/.config/niri/noctalia.kdl && rmdir ~/.config/niri' \
   'yay -Rns niri-screenshare' \
   'sudo pacman -Rns niri kanshi xwayland-satellite swaybg xdg-desktop-portal-wlr xdg-desktop-portal-gnome satty' \
+  'sudo pacman -S --needed grim slurp' \
+  'systemctl --user restart xdg-desktop-portal-hyprland.service xdg-desktop-portal.service' \
   '/home/srk/Projects/niri' \
   'pacman -Rns $(pacman -Qdtq)'; do
   grep -Fq -- "$text" "$tmp/retire-match.log" || fail '打印后续手动命令' "$text"
 done
-pass '迁移只打印 systemctl、mycfg-post、Noctalia 清理与按顺序卸载命令'
+if grep -Fq 'grim/slurp 随 xdg-desktop-portal-wlr 移除' "$tmp/retire-match.log"; then
+  fail '不再把 grim/slurp 标为随退役包移除'
+fi
+pass '迁移只打印 systemctl、mycfg-post、Noctalia 清理与按顺序卸载命令，并保留 grim/slurp'
 
 # 3. 安全路径：用户修改、符号链接、漂移的 Noctalia 主题与不匹配 wants 链接均保留
 retire_home="$tmp/retire-safe-home"
