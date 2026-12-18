@@ -15,10 +15,11 @@
 #
 # 选项（必须放在命令前面）:
 #   -n, --net     不隔离网络命名空间 = 共享宿主网络栈，样本可联网
-#   --no-net      完全断网（默认）
+#   --no-net      断网（默认；仅 Python 经宿主代理放行 libc.rip）
 #   -h, --help    显示帮助
 #
-# 网络: 默认 --net=none（只有 lo）。放开网络意味着样本会用"你的网络身份"对外
+# 网络: 默认 --net=none（只有 lo），但经宿主代理只放行 libc.rip:443（LibcSearcher
+#       需要），其它目标一律不可达。放开网络意味着样本会用"你的网络身份"对外
 #       发流量（扫描/攻击内网、当跳板都会被追溯到你的链路），只在题目确实需要
 #       连服务器时用。注意 firejail 的 --net=<网卡>/--netfilter 在本机不可用
 #       （wifi 驱动不支持 macvlan，见 README 踩坑记录），所以只有"断网/联网"
@@ -84,6 +85,217 @@ fi
 [ "$#" -eq 0 ] && set -- ./chall
 
 export DEBUGINFOD_URLS=
+
+# 默认断网时只给 Python 放行 libc.rip:443：宿主 helper 监听 /run/user/$UID 下的
+# Unix socket 并把允许的 CONNECT 转发到本机 7897 代理；沙箱里用临时
+# sitecustomize.py 把 requests 对 127.0.0.1:7897 的连接改走该 Unix socket。
+# 不监听沙箱内 TCP，也不额外 fork 沙箱进程，样本退出码不受影响。
+if [ "$net_isolate" -eq 1 ]; then
+  proxy_base="/run/user/$UID"
+  if [ -d "$proxy_base" ] && [ -w "$proxy_base" ]; then
+    proxy_dir="$proxy_base/ctfrun-proxy-$$-${RANDOM}"
+    proxy_sock="$proxy_dir/proxy.sock"
+    proxy_ready="$proxy_dir/ready"
+    if mkdir -m 700 -- "$proxy_dir"; then
+      cat > "$proxy_dir/sitecustomize.py" <<'PY'
+import os, socket
+
+_SOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "proxy.sock")
+_orig_connect = socket.socket.connect
+
+def _connect(self, address):
+    if (
+        self.family in (socket.AF_INET, socket.AF_INET6)
+        and isinstance(address, tuple)
+        and len(address) >= 2
+        and address[0] in ("127.0.0.1", "localhost", "::1")
+        and address[1] == 7897
+    ):
+        unix = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            timeout = self.gettimeout()
+            if timeout is not None:
+                unix.settimeout(timeout)
+            unix.connect(_SOCK)
+            os.dup2(unix.fileno(), self.fileno())
+        finally:
+            unix.close()
+        return None
+    return _orig_connect(self, address)
+
+socket.socket.connect = _connect
+PY
+      python3 - "$proxy_sock" "$proxy_ready" "$proxy_dir" <<'PY' >/dev/null 2>&1 &
+import os, select, shutil, signal, socket, sys, threading, urllib.parse
+
+sock_path, ready_path, proxy_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+orig_ppid = os.getppid()
+
+def upstream_endpoint():
+    for key in ("https_proxy", "HTTPS_PROXY", "http_proxy", "HTTP_PROXY"):
+        value = os.environ.get(key, "").strip()
+        if not value:
+            continue
+        if "://" not in value:
+            value = "http://" + value
+        try:
+            parsed = urllib.parse.urlsplit(value)
+            if parsed.scheme == "http" and parsed.hostname:
+                return parsed.hostname, parsed.port or 80
+        except ValueError:
+            pass
+    return "127.0.0.1", 7897
+
+upstream_host, upstream_port = upstream_endpoint()
+ALLOWED = b"libc.rip:443"
+
+def read_head(sock):
+    data = b""
+    while b"\r\n\r\n" not in data:
+        chunk = sock.recv(4096)
+        if not chunk:
+            return None, b""
+        data += chunk
+        if len(data) > 65536:
+            return None, b""
+    head, rest = data.split(b"\r\n\r\n", 1)
+    return head, rest
+
+def handle(conn):
+    up = None
+    try:
+        conn.settimeout(10)
+        head, rest = read_head(conn)
+        if head is None:
+            return
+        parts = head.split(b"\r\n", 1)[0].split()
+        if len(parts) < 3 or parts[0].upper() != b"CONNECT" or parts[1].lower() != ALLOWED:
+            try:
+                conn.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+            return
+        up = socket.create_connection((upstream_host, upstream_port), timeout=10)
+        up.sendall(b"CONNECT libc.rip:443 HTTP/1.1\r\nHost: libc.rip:443\r\n\r\n")
+        rhead, rrest = read_head(up)
+        if rhead is None:
+            return
+        status = rhead.split(b"\r\n", 1)[0].split()
+        if len(status) < 2 or status[1] != b"200":
+            try:
+                conn.sendall(rhead + b"\r\n\r\n" + rrest)
+            except OSError:
+                pass
+            return
+        conn.sendall(rhead + b"\r\n\r\n" + rrest + rest)
+        conn.settimeout(None)
+        up.settimeout(None)
+        pair = {conn: up, up: conn}
+        while True:
+            ready, _, _ = select.select([conn, up], [], [], 120)
+            if not ready:
+                return
+            for src in ready:
+                data = src.recv(65536)
+                if not data:
+                    return
+                pair[src].sendall(data)
+    except OSError:
+        pass
+    finally:
+        for s in (conn, up):
+            if s is not None:
+                try:
+                    s.close()
+                except OSError:
+                    pass
+
+def main():
+    srv = None
+    active = [0]
+    lock = threading.Lock()
+
+    def worker(conn):
+        try:
+            handle(conn)
+        finally:
+            with lock:
+                active[0] -= 1
+
+    try:
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(sock_path)
+        os.chmod(sock_path, 0o600)
+        srv.listen(32)
+        srv.settimeout(1.0)
+        with open(ready_path, "w") as f:
+            f.write(str(os.getpid()))
+        while os.getppid() == orig_ppid:
+            try:
+                conn, _ = srv.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            with lock:
+                if active[0] >= 16:
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
+                    continue
+                active[0] += 1
+            threading.Thread(target=worker, args=(conn,), daemon=True).start()
+    except OSError:
+        pass
+    finally:
+        if srv is not None:
+            try:
+                srv.close()
+            except OSError:
+                pass
+        shutil.rmtree(proxy_dir, ignore_errors=True)
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+signal.signal(signal.SIGHUP, lambda *_: sys.exit(0))
+signal.signal(signal.SIGINT, signal.SIG_IGN)
+signal.signal(signal.SIGQUIT, signal.SIG_IGN)
+main()
+PY
+      proxy_helper=$!
+      proxy_ready_ok=0
+      for _ in {1..100}; do
+        if [ -e "$proxy_ready" ]; then
+          proxy_ready_ok=1
+          break
+        fi
+        if ! kill -0 "$proxy_helper" 2>/dev/null; then
+          break
+        fi
+        sleep 0.05
+      done
+      if [ "$proxy_ready_ok" -eq 1 ]; then
+        export PYTHONPATH="$proxy_dir${PYTHONPATH:+:$PYTHONPATH}"
+        export http_proxy=http://127.0.0.1:7897
+        export https_proxy=http://127.0.0.1:7897
+        export HTTP_PROXY=http://127.0.0.1:7897
+        export HTTPS_PROXY=http://127.0.0.1:7897
+        export all_proxy=http://127.0.0.1:7897
+        export ALL_PROXY=http://127.0.0.1:7897
+        export no_proxy=localhost,127.0.0.1,::1
+        export NO_PROXY=localhost,127.0.0.1,::1
+      else
+        echo "⚠ libc.rip 代理未就绪；保持完全断网（LibcSearcher 会失败）" >&2
+        kill "$proxy_helper" 2>/dev/null || true
+        rm -rf -- "$proxy_dir"
+      fi
+    else
+      echo "⚠ $proxy_dir 不可用；保持完全断网（LibcSearcher 会失败）" >&2
+    fi
+  else
+    echo "⚠ $proxy_base 不可用；保持完全断网（LibcSearcher 会失败）" >&2
+  fi
+fi
 
 # 终端 + 进程组: 沙箱的 PID namespace 让 getpgrp() 读到 0，gdb 之类的交互程序会
 # 被 SIGTTOU/SIGTTIN 挂起。先忽略 TTOU，再用同一个进程接管终端后 exec。

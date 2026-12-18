@@ -301,10 +301,12 @@ ctfdbg -q -p 9
 
 需要联网时两个命令都加 `-n`；默认断网命令不会加入联网沙箱。最后一个进程退出后沙箱结束，下次自动新建。升级前已运行的旧沙箱需要退出后重开。共享沙箱解决 PID 可见性，附加仍需满足系统 ptrace 权限。
 
+默认断网下仍保留 `LibcSearcher` 需要的 `libc.rip:443`：`ctfrun` 在 `/run/user/$UID` 建一个 Unix socket 宿主 helper，只放行 `CONNECT libc.rip:443` 并转发到本机 `127.0.0.1:7897` 代理；沙箱内通过临时 `PYTHONPATH` 的 `sitecustomize.py` 把 Python 对代理端口的连接接到该 Unix socket。不监听沙箱内 TCP，也不改变样本退出码；其它域名和直连一律失败，宿主代理未启动时退回完全断网（`LibcSearcher` 会报错）。
+
 | 参数 | 作用 | 代价 / 注意 |
 |---|---|---|
 | `--whitelist=$(pwd)` | 家目录换成空 tmpfs，只挂当前目录 | 看不到 `~/.ssh`、`~/.hermes`、`~/Documents` |
-| `--net=none`（默认） | 只留 loopback，需要联网时加 `-n` | 断网 |
+| `--net=none`（默认） | 只留 loopback；Python 经宿主代理仅放行 `libc.rip:443`（LibcSearcher 可用），需要完整联网时加 `-n` | 其它目标仍断网 |
 | `--private-tmp` / `--private-dev` | 私有 `/tmp`、精简 `/dev` | 样本写的临时文件退出即消失 |
 | `--nodbus` | 不给 session dbus | 剪贴板 / 通知 / secret service 都用不了 |
 | `--nosound` `--no3d` | 无音频 / 3D 设备 | — |
@@ -316,7 +318,7 @@ zsh 补全在 `local/completions/_ctfrun`（两个脚本共用，靠 `#compdef c
 
 系统目录（`/usr` `/lib` `/etc`）仍可见但只读——动态链接的程序必须读到 libc / ld.so 才能跑，把它们也藏起来程序根本起不来。
 
-安全性边界：和 docker 同一批内核机制（namespace + seccomp + caps），**挡不住内核 0day**；当前目录可写，别把唯一原件放进去跑；联网档下样本以你的网络身份对外发流量。
+安全性边界：和 docker 同一批内核机制（namespace + seccomp + caps），**挡不住内核 0day**；当前目录可写，别把唯一原件放进去跑；联网档下样本以你的网络身份对外发流量；默认断网档下样本仍可经宿主代理访问 `libc.rip`（仅此一个目标）。
 
 ## Hermes gateway
 
