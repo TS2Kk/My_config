@@ -54,7 +54,7 @@ sudo pacman -Rns crow-translate
 
 这些键由 `hypr/binds.lua` 注册，通过 `manggo --action <动作>` 调用。Manggo 未运行时会自动启动，已运行时转发给现有实例。应用内无需重复注册热键。
 
-截图与 Manggo 截图翻译相互独立：`Super+Shift+S` 走 Noctalia 5.8 内置区域截图（`[shell.screenshot].annotate = false`，需要标注时截图后自行切换）；`Super+S` 走 Manggo 的选区截图翻译。原 `Super+Shift+O`（Tesseract OCR）已移除。
+截图与 Manggo 截图翻译相互独立：`Super+Shift+S` 走 Noctalia 5.8 内置区域截图（`[shell.screenshot]` 启用 `confirm_region = true`、`annotate = true`、`skip_annotate_on_copy_save = true`、`save_to_file = false`，默认仅复制到剪贴板，框选确认时按需保存或进入标注）；`Super+S` 走 Manggo 的选区截图翻译。原 `Super+Shift+O`（Tesseract OCR）已移除。
 
 ## 登录自启
 
@@ -106,7 +106,7 @@ Portal 前端在启动时读取路由，下次登录 Hyprland 时生效。要在
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-可以从 Manggo 界面发起一次截图来检查 Portal，并用 `mycfg-desktop portal-status` 确认 `screenshot.ready` 为 `true`。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 5.8 内置区域截图（`screenshot-region`，`annotate = false`，需要标注时截图后自行切换）。查看 Portal 错误日志：
+可以从 Manggo 界面发起一次截图来检查 Portal，并用 `mycfg-desktop portal-status` 确认 `screenshot.ready` 为 `true`。`Super+S` 使用上文的本地截图翻译链路，`Super+Shift+S` 使用 Noctalia 5.8 内置区域截图（`screenshot-region`，`confirm_region = true`、`annotate = true`、`skip_annotate_on_copy_save = true`、`save_to_file = false`，默认仅复制到剪贴板，按需保存或进入标注）。查看 Portal 错误日志：
 
 ```sh
 journalctl --user -b -u xdg-desktop-portal.service \

@@ -14,9 +14,13 @@ assert data["theme"]["source"] == "builtin"
 assert data["theme"]["builtin"] == "Tokyo-Night"
 assert data["theme"]["custom_palette"] == "GitHub-Cobalt"
 assert data["shell"]["polkit_agent"] is True
-assert data["shell"]["screenshot"]["annotate"] is False
+screenshot = data["shell"]["screenshot"]
+assert screenshot["annotate"] is True
+assert screenshot["confirm_region"] is True
+assert screenshot["save_to_file"] is False
+assert screenshot["skip_annotate_on_copy_save"] is True
 PY
-pass 'Noctalia 种子配置为 builtin Tokyo-Night、启用 polkit agent、关闭截图自动标注并移除 niri 模板'
+pass 'Noctalia 种子配置为 builtin Tokyo-Night、启用 polkit agent、区域截图确认/按需标注且默认不落盘，并移除 niri 模板'
 if command -v noctalia >/dev/null 2>&1; then
   noctalia plugins lint "$ROOT/noctalia/plugins/mycfg-desktop"
   noctalia config validate "$ROOT/noctalia/config.toml"

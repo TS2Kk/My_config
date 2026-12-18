@@ -43,7 +43,7 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `Mod+Alt+L` | 锁屏 |
 | `Mod+G` / `Mod+Shift+G` | 切换 Gemini Mini Chat / Gemini Desktop 主窗口 |
 | `Mod+A` / `Mod+S` / `Mod+Shift+A` | Manggo 划词翻译 / 截图翻译 / 输入翻译（自动启动，无需在应用内注册热键） |
-| `Mod+Shift+S` | Noctalia 5.8 内置区域截图（`screenshot-region`，默认不进标注；需要标注时在截图后通知里打开或手动 `noctalia msg annotate`） |
+| `Mod+Shift+S` | Noctalia 5.8 内置区域截图（`screenshot-region`，框选后进入确认栏：直接复制或 `Ctrl+S` 保存跳过标注，确认进入标注则打开标注器；默认仅进剪贴板不自动落盘） |
 | `Print` / `Ctrl+Print` / `Alt+Print` | Noctalia 5.8 内置截图：选区 / 整屏 / 窗口 |
 
 **窗口、多显示器与工作区**
@@ -97,7 +97,7 @@ Hyprland（`Super` 即 `Mod`，定义在 [`hypr/binds.lua`](hypr/binds.lua)）�
 | `XF86MonBrightnessUp` / `Down` | 亮度升高 / 降低（`noctalia msg brightness-up/down`，不再用 brightnessctl；锁屏可用、连发） |
 | `Ctrl+Alt+Left/Right` 或 `XF86AudioPrev/Next/Play/Pause/Stop` | 媒体上/下一曲及播放/暂停/停止控制（`XF86*` 锁屏可用） |
 
-截图统一走 Noctalia 5.8 内置：`Mod+Shift+S` 与 `Print` 调 `noctalia msg screenshot-region` 做区域截图（`[shell.screenshot].annotate = false`，不会自动进入标注；需要标注时在截图后的通知里点标注或手动 `noctalia msg annotate <file>`），`Ctrl+Print` / `Alt+Print` 分别调 `screenshot-fullscreen` / `screenshot-window`，默认存盘到 `~/Pictures/Screenshots`；`noctalia msg screenshot-annotate` 仍可作为显式实时标注命令使用但不再绑定。旧的 `screenshot-annotate` / `satty` 链路已随 Niri 退役归档；`grim` 与 `slurp` 保留为 `xdg-desktop-portal-hyprland` Screenshot 后端依赖（`grim` 必需，`slurp` 用于交互选区），不再用于 Noctalia 快捷键截图。
+截图统一走 Noctalia 5.8 内置：`Mod+Shift+S` 与 `Print` 调 `noctalia msg screenshot-region` 做区域截图（`[shell.screenshot]` 配置 `confirm_region = true`、`annotate = true`、`skip_annotate_on_copy_save = true`、`save_to_file = false`：框选后可微调并选择直接复制到剪贴板、按 `Ctrl+S` 存盘到 `~/Pictures/Screenshots` 或进入标注，直接复制/保存时跳过标注且默认不自动落盘），`Ctrl+Print` / `Alt+Print` 分别调 `screenshot-fullscreen` / `screenshot-window`；`noctalia msg screenshot-annotate` 仍可作为显式实时标注命令使用但不再绑定。旧的 `screenshot-annotate` / `satty` 链路已随 Niri 退役归档；`grim` 与 `slurp` 保留为 `xdg-desktop-portal-hyprland` Screenshot 后端依赖（`grim` 必需，`slurp` 用于交互选区），不再用于 Noctalia 快捷键截图。
 
 Hyprland 的 Portal 路由定义在 [`xdg-desktop-portal/hyprland-portals.conf`](xdg-desktop-portal/hyprland-portals.conf)：文件选择走 `luciole;gtk;`，访问授权与通知走 `gtk;`，截图 / 录屏 / 全局快捷键全部走原生 `hyprland;`。旧的 `niri-portals.conf` 与 `niri-screenshare` 生成的通用 `portals.conf` 已退役，由迁移按哈希清理。 [Manggo 安装与故障处理](docs/manggo.md) · [历史屏幕共享验收（Niri，已归档）](archive/niri-kanshi/docs/screencast-acceptance.md)
 

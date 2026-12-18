@@ -318,10 +318,13 @@ screen_time_enabled = true
     transparency_mode = "glass"
 
     [shell.screenshot]
-    annotate = false
+    annotate = true
+    confirm_region = true
     directory = "/home/srk/Pictures/Screenshots"
     remember_last_region = true
+    save_to_file = false
     show_cursor = true
+    skip_annotate_on_copy_save = true
 
     [shell.window_switcher]
     mru = true

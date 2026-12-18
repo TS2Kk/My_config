@@ -460,7 +460,10 @@ def main(tmp):
     assert shell_state["theme"]["builtin"] == "Tokyo-Night"
     assert shell_state["theme"]["custom_palette"] == "GitHub-Cobalt"
     assert shell_state["shell"]["polkit_agent"] is True
-    assert shell_state["shell"]["screenshot"]["annotate"] is False
+    assert shell_state["shell"]["screenshot"]["annotate"] is True
+    assert shell_state["shell"]["screenshot"]["confirm_region"] is True
+    assert shell_state["shell"]["screenshot"]["save_to_file"] is False
+    assert shell_state["shell"]["screenshot"]["skip_annotate_on_copy_save"] is True
     assert {"hyprland", "kitty"} <= set(builtin_templates)
     assert "niri" not in builtin_templates and "foot" not in builtin_templates
     assert "niri" not in repo_state["theme"]["templates"]["builtin_ids"]
