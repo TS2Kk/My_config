@@ -77,7 +77,6 @@ jre17-openjdk
 kdenlive
 keyd
 kitty
-
 layer-shell-qt
 libfprint
 libpulse
