@@ -1,4 +1,4 @@
-# My_config
+# dotfiles
 
 这台 ThinkPad T14 Gen4 (AMD) 上 Arch + Hyprland 0.57 (Lua) + Noctalia 的配置留档。Niri / kanshi 已在 Phase 3 退役，历史配置与验收记录见 [`archive/niri-kanshi/`](archive/niri-kanshi/)。
 
@@ -133,7 +133,7 @@ Orca 内的 `Ctrl+W` 会关闭应用标签页，窗口操作使用上面的 `<le
 
 ```shell
 # 1. 取仓库
-git clone https://github.com/TS2Kk/My_config && cd My_config
+git clone https://github.com/TS2Kk/dotfiles && cd dotfiles
 
 # 2. 装包（以 packages/official.txt 与 packages/foreign.txt 为单一来源）
 ./tool/mycfg-pkgs install   # 只打印补齐命令，不执行；按提示用 pacman/yay 安装
@@ -160,7 +160,7 @@ git clone https://github.com/TS2Kk/My_config && cd My_config
 ./tools/check-sync.sh hypr     # 只看匹配项
 ```
 
-`install.sh --apply` 成功后会在 `${XDG_STATE_HOME:-$HOME/.local/state}/my_config/repo` 写入一行 `repo=本次 checkout 的绝对路径`（同目录临时文件原子替换）。已安装的 `mycfg-desktop` 和 Noctalia 面板据此定位仓库，不再默认假设 `~/Projects/My_config`。换 checkout 后重新运行新路径的 `./install.sh --apply` 即可重绑，维护页的「工作区」显示实际写入目标和来源；记录指向已移走的目录时会明确报错，不会改写到别的检出。`MYCONFIG_REPO` 仍可单次显式覆盖，旧安装没有记录时继续回退到 `~/Projects/My_config`。
+`install.sh --apply` 成功后会在 `${XDG_STATE_HOME:-$HOME/.local/state}/my_config/repo` 写入一行 `repo=本次 checkout 的绝对路径`（同目录临时文件原子替换）。已安装的 `mycfg-desktop` 和 Noctalia 面板据此定位仓库，不再默认假设 `~/Projects/dotfiles`。换 checkout 后重新运行新路径的 `./install.sh --apply` 即可重绑，维护页的「工作区」显示实际写入目标和来源；记录指向已移走的目录时会明确报错，不会改写到别的检出。`MYCONFIG_REPO` 仍可单次显式覆盖，旧安装没有记录时继续回退到 `~/Projects/dotfiles`。
 
 安装默认保留 MANIFEST 中标记为 `state` 的已有文件（Noctalia settings、fcitx5 profile，以及 Noctalia 生成的 Hyprland / Alacritty / Kitty 主题），缺失时才初始化。只有明确恢复留档状态时才用 `./install.sh --apply --restore-state`；该选项会覆盖现有状态。
 

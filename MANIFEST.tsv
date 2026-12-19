@@ -36,7 +36,7 @@ local/share/fcitx5/themes/carbon-dark/	~/.local/share/fcitx5/themes/carbon-dark/
 noctalia/config.toml	~/.config/noctalia/config.toml	user	noctalia v5 声明式配置
 noctalia/palettes/	~/.config/noctalia/palettes/	user	noctalia 自定义配色方案
 noctalia/settings.toml	~/.local/state/noctalia/settings.toml	user	noctalia 运行时状态（GUI 改写、壁纸轮换，会漂）；新装种子仅锁屏/熄屏，不自动挂起	state
-noctalia/plugins/mycfg-desktop/	~/.local/share/noctalia/plugins/mycfg-desktop/	user	My_config 桌面管理顶栏入口和浮动面板
+noctalia/plugins/mycfg-desktop/	~/.local/share/noctalia/plugins/mycfg-desktop/	user	dotfiles 桌面管理顶栏入口和浮动面板
 tmux/.tmux.conf	~/.config/tmux/.tmux.conf	user	oh-my-tmux 上游主文件，别直接改
 tmux/.tmux.conf.local	~/.config/tmux/.tmux.conf.local	user	本地自定义（前缀 Ctrl+x 兼容 Ctrl+b，开启 extended-keys 与无前缀高频快捷键）
 tmux/tmux.sh	~/.config/tmux/tmux.sh	user	旧的开机自启脚本（当前未启用）

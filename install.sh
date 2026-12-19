@@ -25,7 +25,7 @@ done
 # 避免装机返回成功却留下已装命令读不了的记录。
 case "$REPO" in
   *$'\n'*)
-    printf '无法记录 My_config 工作区：检出路径含换行：%q\n' "$REPO" >&2
+    printf '无法记录 dotfiles 工作区：检出路径含换行：%q\n' "$REPO" >&2
     echo '单行安装记录不能保存换行路径；请把仓库移到不含换行的路径后重试。' >&2
     exit 2
     ;;
@@ -110,7 +110,7 @@ if [ "$APPLY" -eq 1 ]; then
     echo "绑定  $REPO  ->  $record"
   else
     if [ -n "${staged:-}" ]; then rm -f -- "$staged" || true; fi
-    echo "无法写入 My_config 工作区记录：$record" >&2
+    echo "无法写入 dotfiles 工作区记录：$record" >&2
     echo "记录必须是普通文件；若该路径是目录或链接，请先备份并移走后重试。" >&2
     echo "也可在命令环境中设置 MYCONFIG_REPO=$REPO（安装记录仍需修复）。" >&2
     exit 1
