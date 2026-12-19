@@ -113,6 +113,8 @@ hl.config({
 
     binds = {
         drag_threshold = 10,
+        -- Monitor switching is explicit (Mod+Shift+...); direction keys stay on current monitor.
+        window_direction_monitor_fallback = false,
     },
 })
 

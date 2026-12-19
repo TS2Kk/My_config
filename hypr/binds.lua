@@ -149,29 +149,132 @@ function M.setup(monitors, rules)
     -- Close window
     hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Close Window" })
 
+    -- Directional focus / move helpers (layout-aware, tiled/floating aware)
+    local function current_after(address)
+        local win = hl.get_active_window()
+        if win and win.address ~= address then
+            return win
+        end
+        return nil
+    end
+
+    local function raise_if_floating(win)
+        if win and win.floating then
+            hl.dispatch(hl.dsp.window.bring_to_top())
+        end
+    end
+
+    -- Cycle focus to the opposite window state (tiled <-> floating) on the
+    -- current workspace; returns nil when there is no candidate.
+    local function cycle_state(win, forward)
+        local before = win.address
+        hl.dispatch(hl.dsp.window.cycle_next({
+            next = forward,
+            floating = not win.floating,
+            tiled = win.floating,
+        }))
+        local after = current_after(before)
+        if after then
+            raise_if_floating(after)
+        end
+        return after
+    end
+
+    local function focus_direction(dir)
+        local win = hl.get_active_window()
+        if not win then
+            return
+        end
+
+        local horizontal = dir == "l" or dir == "r"
+        local scrolling_tiled = active_layout() == "scrolling" and not win.floating and horizontal
+
+        if scrolling_tiled then
+            -- Keep scrolling column navigation (and viewport fit) for tiled windows.
+            hl.dispatch(hl.dsp.layout(dir == "l" and "focus l" or "focus r"))
+            if current_after(win.address) then
+                return
+            end
+        else
+            hl.dispatch(hl.dsp.focus({ direction = dir }))
+            local after = current_after(win.address)
+            if after then
+                raise_if_floating(after)
+                return
+            end
+        end
+
+        -- FSMODE_FULLSCREEN = 2: direction keys must not escape fullscreen.
+        if win.fullscreen == 2 then
+            return
+        end
+
+        local forward = dir == "r" or dir == "d"
+
+        -- Global direction focus ignores tiled/floating cross-state cases
+        -- (and scrolling layoutmsg only sees tiled columns): fall back to a
+        -- same-workspace state switch.
+        if cycle_state(win, forward) then
+            return
+        end
+
+        -- Centered/overlapping floating windows can miss geometry focus;
+        -- cycle floating windows on the workspace as a last resort.
+        if win.floating then
+            hl.dispatch(hl.dsp.window.cycle_next({ next = forward }))
+            local after = current_after(win.address)
+            if after then
+                raise_if_floating(after)
+            end
+        end
+    end
+
+    local function move_direction(dir)
+        local win = hl.get_active_window()
+        if not win then
+            return
+        end
+
+        local horizontal = dir == "l" or dir == "r"
+        if active_layout() == "scrolling" and horizontal and not win.floating then
+            hl.dispatch(hl.dsp.layout(dir == "l" and "swapcol l" or "swapcol r"))
+        else
+            -- Floating windows snap to the work-area edge (native movewindow).
+            hl.dispatch(hl.dsp.window.move({ direction = dir }))
+        end
+    end
+
+    local function focus_bind(dir)
+        return function()
+            focus_direction(dir)
+        end
+    end
+
+    local function move_bind(dir)
+        return function()
+            move_direction(dir)
+        end
+    end
+
     -- Directional focus (layout-aware)
-    local focus_left = layout_bind({ scrolling = hl.dsp.layout("focus l"), default = hl.dsp.focus({ direction = "l" }) })
-    local focus_right = layout_bind({ scrolling = hl.dsp.layout("focus r"), default = hl.dsp.focus({ direction = "r" }) })
-    hl.bind(mod .. " + Left", focus_left)
-    hl.bind(mod .. " + Right", focus_right)
-    hl.bind(mod .. " + Down", hl.dsp.focus({ direction = "d" }))
-    hl.bind(mod .. " + Up", hl.dsp.focus({ direction = "u" }))
-    hl.bind(mod .. " + H", focus_left)
-    hl.bind(mod .. " + L", focus_right)
-    hl.bind(mod .. " + J", hl.dsp.focus({ direction = "d" }))
-    hl.bind(mod .. " + K", hl.dsp.focus({ direction = "u" }))
+    hl.bind(mod .. " + Left", focus_bind("l"))
+    hl.bind(mod .. " + Right", focus_bind("r"))
+    hl.bind(mod .. " + Down", focus_bind("d"))
+    hl.bind(mod .. " + Up", focus_bind("u"))
+    hl.bind(mod .. " + H", focus_bind("l"))
+    hl.bind(mod .. " + L", focus_bind("r"))
+    hl.bind(mod .. " + J", focus_bind("d"))
+    hl.bind(mod .. " + K", focus_bind("u"))
 
     -- Move window / swap column (layout-aware)
-    local move_left = layout_bind({ scrolling = hl.dsp.layout("swapcol l"), default = hl.dsp.window.move({ direction = "l" }) })
-    local move_right = layout_bind({ scrolling = hl.dsp.layout("swapcol r"), default = hl.dsp.window.move({ direction = "r" }) })
-    hl.bind(mod .. " + CTRL + Left", move_left)
-    hl.bind(mod .. " + CTRL + Right", move_right)
-    hl.bind(mod .. " + CTRL + Down", hl.dsp.window.move({ direction = "d" }))
-    hl.bind(mod .. " + CTRL + Up", hl.dsp.window.move({ direction = "u" }))
-    hl.bind(mod .. " + CTRL + H", move_left)
-    hl.bind(mod .. " + CTRL + L", move_right)
-    hl.bind(mod .. " + CTRL + J", hl.dsp.window.move({ direction = "d" }))
-    hl.bind(mod .. " + CTRL + K", hl.dsp.window.move({ direction = "u" }))
+    hl.bind(mod .. " + CTRL + Left", move_bind("l"))
+    hl.bind(mod .. " + CTRL + Right", move_bind("r"))
+    hl.bind(mod .. " + CTRL + Down", move_bind("d"))
+    hl.bind(mod .. " + CTRL + Up", move_bind("u"))
+    hl.bind(mod .. " + CTRL + H", move_bind("l"))
+    hl.bind(mod .. " + CTRL + L", move_bind("r"))
+    hl.bind(mod .. " + CTRL + J", move_bind("d"))
+    hl.bind(mod .. " + CTRL + K", move_bind("u"))
 
     -- Focus monitor
     hl.bind(mod .. " + SHIFT + Left", hl.dsp.focus({ monitor = "l" }))
@@ -213,23 +316,30 @@ function M.setup(monitors, rules)
     hl.bind(mod .. " + ALT + I", hl.dsp.window.move({ workspace = "r+1", follow = true }), { description = "Move Window to Next Workspace" })
 
     -- Floating- and layout-aware horizontal window focus (for wheel / side-wheel switching)
+    local function cycle_focus(forward)
+        local win = hl.get_active_window()
+        if not win then
+            return
+        end
+        hl.dispatch(hl.dsp.window.cycle_next({ next = forward }))
+        raise_if_floating(current_after(win.address))
+    end
+
     local function focus_window_left()
         local win = hl.get_active_window()
         if win and win.floating then
-            hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
-            hl.dispatch(hl.dsp.window.bring_to_top())
+            cycle_focus(false)
         else
-            focus_left()
+            focus_direction("l")
         end
     end
 
     local function focus_window_right()
         local win = hl.get_active_window()
         if win and win.floating then
-            hl.dispatch(hl.dsp.window.cycle_next({ next = true }))
-            hl.dispatch(hl.dsp.window.bring_to_top())
+            cycle_focus(true)
         else
-            focus_right()
+            focus_direction("r")
         end
     end
 
@@ -242,8 +352,8 @@ function M.setup(monitors, rules)
     hl.bind(mod .. " + mouse_right", focus_window_right, { description = "Focus Next Window / Column" })
     hl.bind(mod .. " + SHIFT + mouse_up", focus_window_left)
     hl.bind(mod .. " + SHIFT + mouse_down", focus_window_right)
-    hl.bind(mod .. " + CTRL + mouse_left", move_left)
-    hl.bind(mod .. " + CTRL + mouse_right", move_right)
+    hl.bind(mod .. " + CTRL + mouse_left", move_bind("l"))
+    hl.bind(mod .. " + CTRL + mouse_right", move_bind("r"))
 
     -- Scrolling column manipulation & layout-specific presets
     hl.bind(mod .. " + bracketleft", layout_bind({ scrolling = hl.dsp.layout("consume_or_expel prev") }), { description = "Consume or Expel Left" })
@@ -294,6 +404,12 @@ function M.setup(monitors, rules)
             rules.toggle_default_float()
         end
     end, { description = "Toggle New Windows Default Floating / Tiled" })
+    hl.bind(mod .. " + SHIFT + V", function()
+        local win = hl.get_active_window()
+        if win then
+            cycle_state(win, true)
+        end
+    end, { description = "Switch Focus Between Floating and Tiled" })
 
     -- Tabbed window groups
     hl.bind(mod .. " + W", hl.dsp.group.toggle(), { description = "Toggle Window Group (Tabbed)" })
